@@ -344,7 +344,9 @@ The **Wave Guide** shows the maps, enemy portraits, and attack tips for each wav
 <!-- JT-2026/11/26 - document the web leaderboard and its first deployment -->
 ### Web leaderboard
 
-Enter a nickname to join the public leaderboard. Arena ranks levels cleared, and Survival ranks waves cleared across the full run. Faster active play time breaks ties. The site keeps each player's best result per mode in the same browser profile.
+<!-- Enter a nickname to join the public leaderboard. Arena ranks levels cleared, and Survival ranks waves cleared across the full run. Faster active play time breaks ties. The site keeps each player's best result per mode in the same browser profile. -->
+<!-- JT-2026/12/01 - explain optional leaderboard entry above fighter selection -->
+To record your progress on the public leaderboard, save a nickname above fighter selection. You can choose **Not now** or play right away. Returning players with a saved nickname can go straight to their fighter. Arena ranks levels cleared, and Survival ranks waves cleared across the full run. Faster active play time breaks ties. The site keeps each player's best result per mode in the same browser profile.
 
 1. Connect a Neon database to the Vercel project and confirm `DATABASE_URL` is available in Production.
 2. In the Neon SQL Editor, run [database/leaderboard.sql](database/leaderboard.sql) on the branch connected to Production. This creates the tables.

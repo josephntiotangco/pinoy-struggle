@@ -1,7 +1,11 @@
 /* JT-2026/11/26 - match the web entry and leaderboard to the arcade menu */
+/*
 .mode-home[data-rank-home="locked"] :is(.fighter-select, .mode-heading-row, .mode-grid, #skills, .dex-card) {
   display: none;
 }
+*/
+/* JT-2026/12/01 - keep the optional nickname prompt compact above the fighter picker */
+.rank-entry h2 { margin: 0; color: #fff2d6; font-size: 1.12rem; }
 .rank-entry { padding: 12px 0 22px; }
 .rank-entry label { font-weight: 700; }
 #nickname-hint { margin: 3px 0 10px; color: #d4c7aa; }

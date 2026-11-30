@@ -51,7 +51,9 @@ const streetCanvas = streetElement("canvas");
 const streetContext = streetCanvas.getContext("2d");
 const streetView = { width: streetCanvas.width, height: streetCanvas.height };
 const streetSetup = streetElement("setup");
-const streetFighters = [streetElement("fighter-1"), streetElement("fighter-2")];
+// const streetFighters = [streetElement("fighter-1"), streetElement("fighter-2")];
+//JT-2026/12/01 - allow the offline game to provide only one fighter slot
+const streetFighters = [streetElement("fighter-1"), streetElement("fighter-2")].filter(Boolean);
 const streetCards = streetFighters.map((_, index) => ({
   name: streetElement("name-" + (index + 1)),
   health: streetElement("health-" + (index + 1)),
@@ -90,11 +92,19 @@ function prepareStreetSetup() {
     select.addEventListener("change", () => showStreetPortrait(index));
   });
   streetFighters[0].value = selectedFighter();
-  streetFighters[1].value = streetFighters[0].value === "ana" ? "juan" : "ana";
+  // streetFighters[1].value = streetFighters[0].value === "ana" ? "juan" : "ana";
+  // streetFighters.forEach((_, index) => showStreetPortrait(index));
+  // streetSetup.addEventListener("change", () => {
+  //   streetElement("choice-2").hidden = streetSetup.elements.players.value !== "2";
+  // });
+  //JT-2026/12/01 - configure co-op only when the page provides a second slot
+  if (streetFighters[1]) {
+    streetFighters[1].value = streetFighters[0].value === "ana" ? "juan" : "ana";
+    streetSetup.addEventListener("change", () => {
+      streetElement("choice-2").hidden = streetSetup.elements.players.value !== "2";
+    });
+  }
   streetFighters.forEach((_, index) => showStreetPortrait(index));
-  streetSetup.addEventListener("change", () => {
-    streetElement("choice-2").hidden = streetSetup.elements.players.value !== "2";
-  });
   streetSetup.addEventListener("submit", event => {
     event.preventDefault();
     if (streetReady) startStreetRun();
@@ -138,19 +148,29 @@ function showStreetPortrait(index) {
 
 //JT-2026/11/30 - start a solo or co-op campaign with a single score
 function startStreetRun() {
-  const count = Number(streetSetup.elements.players.value);
+  // const count = Number(streetSetup.elements.players.value);
+  //JT-2026/12/01 - default to solo when the app supplies no player count control
+  const count = Number(streetSetup.elements.players?.value ?? 1);
   const players = streetFighters.slice(0, count).map((choice, index) => ({
     id: choice.value, index, name: FIGHTER_NAMES[choice.value],
   }));
   streetRun = { players, scored: new Set(), points: 0, checkpointPoints: 0 };
   const rankMode = count === 2 ? "street-run-coop" : "street-run";
   globalThis.pinoyLeaderboard?.start(rankMode, players[0].id, players[1]?.id);
-  streetElement("rank-link").href = "./index.html#leaderboard-" + rankMode;
+  // streetElement("rank-link").href = "./index.html#leaderboard-" + rankMode;
+  //JT-2026/12/01 - set the leaderboard link when available on the web page
+  const rankLink = streetElement("rank-link");
+  if (rankLink) rankLink.href = "./index.html#leaderboard-" + rankMode;
   document.body.classList.add("street-running");
   streetSetup.hidden = true;
   streetElement("hud").hidden = false;
-  streetElement("player-2").hidden = count === 1;
-  streetElement("touch-2").hidden = count === 1;
+  // streetElement("player-2").hidden = count === 1;
+  // streetElement("touch-2").hidden = count === 1;
+  //JT-2026/12/01 - toggle co-op hud and touch controls on pages that include them
+  if (streetFighters[1]) {
+    streetElement("player-2").hidden = count === 1;
+    streetElement("touch-2").hidden = count === 1;
+  }
   enterStreetChapter(0);
 }
 

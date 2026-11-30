@@ -105,6 +105,8 @@
 }
 .street-touch button:active { background: #6c5032; }
 .street-shell [hidden] { display: none; }
+/* JT-2026/12/01 - keep offline android controls visible on devices with a mouse attached */
+.street-offline .street-touch:not([hidden]) { display: flex; flex-wrap: wrap; }
 @media (any-pointer: coarse) {
   .street-touch { display: flex; flex-wrap: wrap; }
 }

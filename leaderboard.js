@@ -43,52 +43,70 @@
     const submit = form.querySelector("button");
     const heading = document.getElementById("entry-heading");
     const status = document.getElementById("nickname-status");
-    const welcome = document.getElementById("player-welcome");
+    // const welcome = document.getElementById("player-welcome");
     const player = document.getElementById("player-nickname");
     const edit = document.getElementById("edit-nickname");
     const guest = document.getElementById("play-unranked");
     const board = document.getElementById("leaderboard");
-    const modeHeading = document.getElementById("mode-heading");
+    // const modeHeading = document.getElementById("mode-heading");
     let nickname = null;
 
     submit.disabled = true;
     request(endpoint).then(profile => {
-      if (profile.nickname) showMenu(profile.nickname);
+      // if (profile.nickname) showMenu(profile.nickname);
+      //JT-2026/12/01 - invite guests to save progress after checking for a saved nickname
+      showMenu(profile.nickname, !profile.nickname);
     }).catch(() => {
       status.textContent = "Online rankings are unavailable. You can still play unranked.";
-      guest.hidden = false;
+      // guest.hidden = false;
+      //JT-2026/12/01 - let the player retry nickname entry without blocking gameplay
+      edit.hidden = false;
     }).finally(() => { submit.disabled = false; });
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
       submit.disabled = true;
+      //JT-2026/12/01 - keep nickname form actions stable while saving
+      guest.disabled = true;
       status.textContent = "Saving nickname…";
       try {
         const profile = await request(endpoint, { action: "profile", nickname: input.value });
         showMenu(profile.nickname);
-        modeHeading.focus();
+        // modeHeading.focus();
+        //JT-2026/12/01 - return focus to the selected fighter after saving
+        document.querySelector('.fighter-options [aria-pressed="true"]')?.focus();
         if (!board.hidden) loadBoard(board.querySelector('[aria-pressed="true"]').dataset.rankMode);
       } catch (error) {
         status.textContent = error.message;
-        if (error.status >= 500) guest.hidden = false;
+        // if (error.status >= 500) guest.hidden = false;
       } finally {
         submit.disabled = false;
+        guest.disabled = false;
       }
     });
 
     edit.addEventListener("click", () => {
-      welcome.hidden = true;
+      // welcome.hidden = true;
+      //JT-2026/12/01 - open the optional form to add or change a nickname
+      player.hidden = true;
+      edit.hidden = true;
       form.hidden = false;
-      heading.hidden = false;
-      input.value = nickname;
-      submit.textContent = "Save nickname";
+      // heading.hidden = false;
+      // input.value = nickname;
+      // submit.textContent = "Save nickname";
+      heading.textContent = nickname ? "Change nickname" : "Save your progress?";
+      input.value = nickname ?? "";
+      status.textContent = "";
       input.focus();
     });
 
     guest.addEventListener("click", () => {
-      showMenu(null);
-      status.textContent = "Playing unranked.";
-      modeHeading.focus();
+      // showMenu(null);
+      // status.textContent = "Playing unranked.";
+      // modeHeading.focus();
+      //JT-2026/12/01 - dismiss the prompt or cancel editing while keeping the saved profile
+      showMenu(nickname);
+      edit.focus();
     });
 
     //JT-2026/11/26 - let the public board open from any web game result
@@ -102,14 +120,24 @@
     openBoard();
 
     //JT-2026/11/26 - unlock fighter selection and show the active nickname
-    function showMenu(name) {
+    // function showMenu(name) {
+    //   nickname = name;
+    //   document.body.dataset.rankHome = "open";
+    //   heading.hidden = true;
+    //   form.hidden = true;
+    //   guest.hidden = true;
+    //   welcome.hidden = !name;
+    //   edit.hidden = false;
+    //   player.textContent = name ? "Playing as " + name : "";
+    //   status.textContent = "";
+    // }
+    //JT-2026/12/01 - display the saved profile or an optional prompt above fighter selection
+    function showMenu(name, prompt = false) {
       nickname = name;
-      document.body.dataset.rankHome = "open";
-      heading.hidden = true;
-      form.hidden = true;
-      guest.hidden = true;
-      welcome.hidden = !name;
-      edit.hidden = false;
+      form.hidden = !prompt;
+      edit.hidden = prompt;
+      edit.textContent = name ? "Change nickname" : "Add nickname";
+      player.hidden = !name;
       player.textContent = name ? "Playing as " + name : "";
       status.textContent = "";
     }
@@ -226,7 +254,9 @@
     } catch (error) {
       attempt.closed = error.status < 500;
       if (attempt === run) {
-        message.textContent = error.message;
+        // message.textContent = error.message;
+        //JT-2026/12/01 - show guest results without asking for a nickname again
+        message.textContent = error.status === 401 ? "Progress from this run is unranked." : error.message;
         retry.hidden = attempt.closed;
       }
     } finally {

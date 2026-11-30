@@ -30,16 +30,22 @@
   <script src="playable-fighters.js?v=20261128-ana" defer></script>
   <script src="skill-preview.js?v=20261128-ana" defer></script>
   <!-- JT-2026/11/26 - load the web player entry and public leaderboard -->
-  <link rel="stylesheet" href="leaderboard.css">
+  <!-- <link rel="stylesheet" href="leaderboard.css"> -->
+  <!-- JT-2026/12/01 - keep mode selection visible while the nickname is optional -->
+  <link rel="stylesheet" href="leaderboard.css?v=20261201-optional-nickname">
   <!-- <script src="leaderboard.js" defer></script> -->
   <!-- JT-2026/11/28 - update the leaderboard display for ana -->
   <!-- <script src="leaderboard.js?v=20261128-ana" defer></script> -->
   <!-- JT-2026/11/28 - include the street run rankings in the leaderboard -->
-  <script src="leaderboard.js?v=20261128-street-scores" defer></script>
+  <!-- <script src="leaderboard.js?v=20261128-street-scores" defer></script> -->
+  <!-- JT-2026/12/01 - offer leaderboard entry on the fighter selection page -->
+  <script src="leaderboard.js?v=20261201-optional-nickname" defer></script>
 </head>
 <!-- <body class="mode-home"> -->
 <!-- JT-2026/11/26 - put player entry before the web mode selection -->
-<body class="mode-home" data-rank-home="locked">
+<!-- <body class="mode-home" data-rank-home="locked"> -->
+<!-- JT-2026/12/01 - let players choose a fighter before entering a nickname -->
+<body class="mode-home">
   <!-- JT-2026/11/23 - make mode selection the homepage and keep the arcade in arena.html -->
   <main class="mode-shell">
     <div class="mode-brand">
@@ -47,6 +53,7 @@
       <span>Pinoy <strong>Struggle</strong></span>
     </div>
     <!-- JT-2026/11/26 - ask for a public nickname before ranked play -->
+    <!--
     <section id="player-entry" class="rank-entry" aria-labelledby="entry-heading">
       <h1 id="entry-heading">Enter your <strong>nickname</strong></h1>
       <form id="nickname-form">
@@ -65,6 +72,26 @@
       <div class="rank-actions">
         <a class="rank-button rank-secondary" href="#leaderboard">View Leaderboard</a>
         <button class="rank-button rank-secondary" id="play-unranked" type="button" hidden>Play unranked</button>
+      </div>
+    </section>
+    -->
+    <!-- JT-2026/12/01 - offer a nickname only when the player wants to record progress -->
+    <section id="player-entry" class="rank-entry" aria-label="Leaderboard profile">
+      <form id="nickname-form" hidden>
+        <h2 id="entry-heading">Save your progress?</h2>
+        <p id="nickname-hint">Add a nickname to record your progress on the public leaderboard.</p>
+        <label for="nickname">Nickname</label>
+        <div class="rank-actions">
+          <input id="nickname" name="nickname" aria-describedby="nickname-hint" autocomplete="nickname" minlength="2" maxlength="20" required>
+          <button class="rank-button" type="submit">Save nickname</button>
+          <button class="rank-button rank-secondary" id="play-unranked" type="button">Not now</button>
+        </div>
+      </form>
+      <p id="nickname-status" class="rank-status" role="status"></p>
+      <div class="rank-actions">
+        <strong id="player-nickname" hidden></strong>
+        <button class="rank-button rank-secondary" id="edit-nickname" type="button" hidden>Add nickname</button>
+        <a class="rank-button rank-secondary" href="#leaderboard">View Leaderboard</a>
       </div>
     </section>
     <!-- JT-2026/11/25 - choose the fighter by name and in-game appearance -->

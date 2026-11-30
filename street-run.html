@@ -9,12 +9,17 @@
   <title>Street Run · The Long Way Home</title>
   <link rel="icon" type="image/png" sizes="48x48" href="assets/ps-favicon.png">
   <link rel="stylesheet" href="mode-select.css?v=20261128-street-run">
-  <link rel="stylesheet" href="street-run.css">
+  <!-- <link rel="stylesheet" href="street-run.css"> -->
+  <!-- JT-2026/12/01 - load the shared street run layout and gameplay -->
+  <link rel="stylesheet" href="street-run.css?v=20261201-offline-solo">
   <link rel="stylesheet" href="leaderboard.css">
   <script src="playable-fighters.js?v=20261128-ana" defer></script>
   <script src="street-run-stage.js?v=20261130-balintawak" defer></script>
-  <script src="leaderboard.js?v=20261128-street-scores" defer></script>
-  <script src="street-run.js?v=20261130-balintawak" defer></script>
+  <!-- <script src="leaderboard.js?v=20261128-street-scores" defer></script> -->
+  <!-- <script src="street-run.js?v=20261130-balintawak" defer></script> -->
+  <!-- JT-2026/12/01 - load guest results and the shared solo-compatible game -->
+  <script src="leaderboard.js?v=20261201-optional-nickname" defer></script>
+  <script src="street-run.js?v=20261201-offline-solo" defer></script>
 </head>
 <body class="mode-home street-home">
   <main class="mode-shell street-shell">
