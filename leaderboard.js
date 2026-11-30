@@ -12,8 +12,11 @@
   if (form) initializeHome();
   if (result) {
     globalThis.pinoyLeaderboard = {
-      start(mode, fighter) {
-        run = { mode, fighter, seconds: 0, cleared: 0, queue: [] };
+      // start(mode, fighter) {
+      //   run = { mode, fighter, seconds: 0, cleared: 0, queue: [] };
+      //JT-2026/11/28 - include the second fighter when opening a co-op run
+      start(mode, fighter, partner) {
+        run = { mode, fighter, partner, seconds: 0, cleared: 0, queue: [] };
         flush(run);
       },
       tick(dt) {
@@ -22,6 +25,12 @@
       clear() {
         if (!run || run.closed) return;
         run.queue.push({ cleared: ++run.cleared, activeMs: Math.round(run.seconds * 1000) });
+        flush(run);
+      },
+      //JT-2026/11/28 - submit the events earned in a completed street run
+      score(events) {
+        if (!run || run.closed || !isStreetRanking(run.mode) || !events.size) return;
+        run.queue.push({ events: [...events], activeMs: Math.max(1, Math.round(run.seconds * 1000)) });
         flush(run);
       },
     };
@@ -107,9 +116,19 @@
 
     //JT-2026/11/26 - open the requested mode from the leaderboard link
     function openBoard() {
-      if (location.hash !== "#leaderboard" && location.hash !== "#leaderboard-survival") return;
+      // if (location.hash !== "#leaderboard" && location.hash !== "#leaderboard-survival") return;
+      // board.hidden = false;
+      // loadBoard(location.hash === "#leaderboard-survival" ? "survival" : "arena");
+      //JT-2026/11/28 - open the correct board from a street run result
+      const mode = {
+        "#leaderboard": "arena",
+        "#leaderboard-survival": "survival",
+        "#leaderboard-street-run": "street-run",
+        "#leaderboard-street-run-coop": "street-run-coop",
+      }[location.hash];
+      if (!mode) return;
       board.hidden = false;
-      loadBoard(location.hash === "#leaderboard-survival" ? "survival" : "arena");
+      loadBoard(mode);
       board.scrollIntoView({ block: "start" });
     }
   }
@@ -126,7 +145,11 @@
     for (const tab of board.querySelectorAll("[data-rank-mode]")) {
       tab.setAttribute("aria-pressed", String(tab.dataset.rankMode === mode));
     }
-    document.getElementById("rank-progress").textContent = mode === "arena" ? "Levels" : "Waves";
+    // document.getElementById("rank-progress").textContent = mode === "arena" ? "Levels" : "Waves";
+    //JT-2026/11/28 - display the scoring unit for each leaderboard
+    const street = isStreetRanking(mode);
+    document.getElementById("rank-progress").textContent = street ? "Points" : mode === "arena" ? "Levels" : "Waves";
+    table.caption.textContent = "Top 20 by " + (street ? "points" : "clears") + ", then by active play time.";
     status.textContent = "Loading rankings…";
     table.hidden = true;
     best.hidden = true;
@@ -139,8 +162,13 @@
         row.classList.toggle("rank-you", entry.isYou);
         // for (const value of [entry.rank, entry.nickname, entry.fighter === "gloria" ? "Gloria" : "Juan", entry.cleared, formatTime(entry.activeMs)]) {
         //JT-2026/11/28 - display the current fighter name on both existing and new scores
+        // const fighter = FIGHTER_NAMES[canonicalFighterId(entry.fighter)];
+        // for (const value of [entry.rank, entry.nickname, fighter, entry.cleared, formatTime(entry.activeMs)]) {
+        //JT-2026/11/28 - show both fighters on co-op scores
         const fighter = FIGHTER_NAMES[canonicalFighterId(entry.fighter)];
-        for (const value of [entry.rank, entry.nickname, fighter, entry.cleared, formatTime(entry.activeMs)]) {
+        const partner = entry.partner ? " + " + FIGHTER_NAMES[canonicalFighterId(entry.partner)] : "";
+        const progress = street ? Number(entry.points).toLocaleString("en") : entry.cleared;
+        for (const value of [entry.rank, entry.nickname, fighter + partner, progress, formatTime(entry.activeMs)]) {
           const cell = document.createElement("td");
           cell.textContent = value;
           row.append(cell);
@@ -148,7 +176,12 @@
         entries.append(row);
       }
       table.hidden = data.entries.length === 0;
-      status.textContent = table.hidden ? "No scores yet. Clear a " + (mode === "arena" ? "level" : "wave") + " to claim the first spot." : "";
+      // status.textContent = table.hidden ? "No scores yet. Clear a " + (mode === "arena" ? "level" : "wave") + " to claim the first spot." : "";
+      //JT-2026/11/28 - explain how to earn the first street run rank
+      const firstScore = street
+        ? "Finish a Street Run with points to claim the first spot."
+        : "Clear a " + (mode === "arena" ? "level" : "wave") + " to claim the first spot.";
+      status.textContent = table.hidden ? "No scores yet. " + firstScore : "";
       if (data.personalBest) {
         best.textContent = "Your rank #" + data.personalBest.rank + " · " + describeBest(data.personalBest, mode);
         best.hidden = false;
@@ -168,16 +201,28 @@
     }
     try {
       if (!attempt.id) {
-        const data = await request(endpoint, { action: "start", mode: attempt.mode, fighter: attempt.fighter });
+        // const data = await request(endpoint, { action: "start", mode: attempt.mode, fighter: attempt.fighter });
+        //JT-2026/11/28 - bind the co-op partner to the run before saving the score
+        const data = await request(endpoint, { action: "start", mode: attempt.mode, fighter: attempt.fighter, partner: attempt.partner });
         attempt.id = data.runId;
         attempt.best = data.personalBest;
       }
       while (attempt.queue.length) {
-        const data = await request(endpoint, { action: "clear", runId: attempt.id, ...attempt.queue[0] });
+        // const data = await request(endpoint, { action: "clear", runId: attempt.id, ...attempt.queue[0] });
+        //JT-2026/11/28 - send street run scores through the existing retry queue
+        const action = isStreetRanking(attempt.mode) ? "score" : "clear";
+        const data = await request(endpoint, { action, runId: attempt.id, ...attempt.queue[0] });
         attempt.best = data.personalBest;
         attempt.queue.shift();
       }
-      if (attempt === run) message.textContent = attempt.best ? describeBest(attempt.best, attempt.mode) : "Clear a " + (attempt.mode === "arena" ? "level" : "wave") + " to save a score.";
+      // if (attempt === run) message.textContent = attempt.best ? describeBest(attempt.best, attempt.mode) : "Clear a " + (attempt.mode === "arena" ? "level" : "wave") + " to save a score.";
+      //JT-2026/11/28 - describe when a street run score will be saved
+      if (attempt === run) {
+        const goal = isStreetRanking(attempt.mode)
+          ? "Finish the run with points to save a score."
+          : "Clear a " + (attempt.mode === "arena" ? "level" : "wave") + " to save a score.";
+        message.textContent = attempt.best ? describeBest(attempt.best, attempt.mode) : goal;
+      }
     } catch (error) {
       attempt.closed = error.status < 500;
       if (attempt === run) {
@@ -195,7 +240,9 @@
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-      keepalive: payload.action === "clear",
+      // keepalive: payload.action === "clear",
+      //JT-2026/11/28 - let the score request finish when the player opens the leaderboard
+      keepalive: payload.action === "clear" || payload.action === "score",
     } : {};
     const response = await fetch(path, options).catch(() => null);
     const data = response ? await response.json().catch(() => null) : null;
@@ -207,6 +254,8 @@
 
   //JT-2026/11/26 - report play time and completed levels or waves
   function describeBest(best, mode) {
+    //JT-2026/11/28 - summarize street run bests in points
+    if (isStreetRanking(mode)) return "Personal best · " + Number(best.points).toLocaleString("en") + " points · " + formatTime(best.activeMs);
     const unit = mode === "arena" ? "level" : "wave";
     const total = Number(best.cleared);
     return "Personal best · " + total + " " + unit + (total === 1 ? "" : "s") + " · " + formatTime(best.activeMs);
@@ -218,5 +267,10 @@
     const minutes = Math.floor(hundredths / 6000);
     const seconds = String(Math.floor(hundredths / 100) % 60).padStart(2, "0");
     return minutes + ":" + seconds + "." + String(hundredths % 100).padStart(2, "0");
+  }
+
+  //JT-2026/11/28 - identify the modes ranked by points
+  function isStreetRanking(mode) {
+    return mode === "street-run" || mode === "street-run-coop";
   }
 })();

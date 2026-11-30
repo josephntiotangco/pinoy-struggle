@@ -31,11 +31,55 @@ Maria uses **Hanger Slap (J)** and **Hanger Throw (K)**. **Merchandise Barrage (
 
 <!-- Open [index.html](index.html) in a browser and choose **Start Fight**. -->
 <!-- JT-2026/11/23 - launch both games from the mode selection screen -->
-Open [index.html](index.html) in a browser and choose **Arena** or **Survival**. Choose **Dex** to look up monsters and maps from both modes. Use **Mode Select** in the header to return to the menu.
+<!-- Open [index.html](index.html) in a browser and choose **Arena** or **Survival**. Choose **Dex** to look up monsters and maps from both modes. Use **Mode Select** in the header to return to the menu. -->
+<!-- JT-2026/11/28 - show the street run entry point and its first chapter -->
+Open [index.html](index.html) in a browser and choose **Arena**, **Survival**, or **Street Run**. Choose **Dex** to look up monsters and maps from Arena and Survival. Use **Mode Select** in the header to return to the menu.
 
 <!-- Each round lasts up to 60 seconds. Win by knockout or by finishing the round with more health than your opponent. Choose **Next Level** after a win or **Retry Level** after a loss or draw. -->
 <!-- JT-2026/11/19 - explain the timeout rule with different health totals -->
-Each round lasts up to 60 seconds. Win by knockout or by finishing with a higher percentage of your full health. Choose **Next Level** after a win or **Retry Level** after a loss or draw.
+<!-- Each round lasts up to 60 seconds. Win by knockout or by finishing with a higher percentage of your full health. Choose **Next Level** after a win or **Retry Level** after a loss or draw. -->
+<!-- JT-2026/11/28 - identify the sixty-second timer as an arena rule -->
+Each Arena round lasts up to 60 seconds. Win by knockout or by finishing with a higher percentage of your full health. Choose **Next Level** after a win or **Retry Level** after a loss or draw.
+
+<!-- JT-2026/11/30 - explain the street run campaign and its controls -->
+## Street Run
+
+In **Chapter 1 · The Long Way Home**, fight west through Tondo and take the stolen pay envelopes back from Boss Mo. Play solo or share a keyboard in two-player co-op. Each player can pick Juan, Ana, Jose, or Maria.
+
+Beat Boss Mo and choose **Next chapter · EDSA** to enter **Chapter 2 · Roadblock on EDSA**. E-bikes dash along the road, Traffic jeepneys hit at close range, and Lookouts throw from footbridges. At the busway exit, jump onto a platform to dodge Mayabang’s oversized SUV and watch for the two lanes of debris. Both fighters start the next chapter at full health with their normal throw, and the score carries over.
+
+Beat Mayabang and choose **Next chapter · Bahay** to enter **Chapter 3 · The Cost of Coming Home**. Dodge Stress and Bills in the hall and climb the stairs to reach Emotional Damage and more power-ups. In the living room, jump or step away from the zones marked **Payment Due** and change height to dodge the bills that Loans throws.
+
+Beat Loans and choose **Next chapter · G. Araneta Avenue** to enter **Chapter 4 · When the Water Rises**. Clear a path for the relief jeepney through Traffic and Lubak. Floodwater slows you on the road, so use the raised crossings. Against **Baha**, jump over the surge and move sideways out of marked downpour columns.
+
+Beat Baha and choose **Next chapter · Balintawak** to enter **Chapter 5 · The Price of Getting By**. Fight Petrolyo, E-bikes, and Traffic on the way to the supply depot. At the depot, step out of **Taas Presyo’s Price Crush** and use the warning lines to dodge the rising price tags.
+
+| Player | Move | Jump | Drop through a platform | Fire |
+| --- | --- | --- | --- | --- |
+| 1 | A / D | W | S | F |
+| 2 | ← / → | ↑ | ↓ | L |
+
+Hold fire to throw. Pick up **Energy Wave** or **Basooka** for 60 seconds of unlimited shots. **Damage Up** boosts your current weapon and any later shots for the rest of the chapter. Jump over Boss Mo’s ground wave or change height to dodge his barrage.
+
+Jump onto ledges to reach lookouts and extra power-ups. Lookouts throw down at players passing below. Score comes from knockouts and the first time you collect each pickup spot during a run. A weapon that respawns can still renew your power-up. In co-op, both fighters contribute to one shared score.
+
+| Knockout | Points | Pickup | Points |
+| --- | ---: | --- | ---: |
+| Snatcher | 100 | Energy Wave | 50 |
+| Lookout | 150 | Basooka | 75 |
+| Kamote Rider | 200 | Damage Up | 100 |
+| E-bike | 175 | | |
+| Traffic | 225 | | |
+| Boss Mo | 1,000 | | |
+| Mayabang | 1,500 | | |
+| Stress | 175 | | |
+| Bills | 225 | | |
+| Emotional Damage | 250 | | |
+| Loans | 2,000 | | |
+| Lubak | 200 | | |
+| Baha | 2,500 | | |
+| Petrolyo | 250 | | |
+| Taas Presyo | 3,000 | | |
 
 <!-- ## Controls -->
 <!-- JT-2026/11/23 - distinguish arena controls from survival controls -->
@@ -310,3 +354,8 @@ The Android app uses its own menus and runs offline. The web game can be played 
 
 <!-- JT-2026/11/28 - migrate saved scores to ana and enable the current roster -->
 If the leaderboard tables already exist, run the updated [database/leaderboard-jose.sql](database/leaderboard-jose.sql) in the Neon SQL Editor before deploying. It updates Ana's existing scores to her current name and enables all four fighters. Run it again if you used an earlier version of the script.
+
+<!-- JT-2026/11/30 - document cumulative street run rankings and the database setup -->
+Street Run Solo and Street Run Co-op have separate tabs. The leaderboard saves your cumulative score as you clear each chapter or end the run in defeat. Faster active play time breaks ties. Co-op entries show both fighters under the browser profile’s nickname.
+
+Run [database/leaderboard-street-run.sql](database/leaderboard-street-run.sql) in the Neon SQL Editor before deploying Street Run rankings. For a fresh database, run [database/leaderboard.sql](database/leaderboard.sql) first.

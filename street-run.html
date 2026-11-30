@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- JT-2026/11/30 - present the street run campaign and its offline controls -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171917">
+  <meta name="description" content="Play five chapters from Tondo to Balintawak in Pinoy Struggle Street Run, solo or in local co-op.">
+  <title>Street Run · The Long Way Home</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/ps-favicon.png">
+  <link rel="stylesheet" href="mode-select.css?v=20261128-street-run">
+  <link rel="stylesheet" href="street-run.css">
+  <link rel="stylesheet" href="leaderboard.css">
+  <script src="playable-fighters.js?v=20261128-ana" defer></script>
+  <script src="street-run-stage.js?v=20261130-balintawak" defer></script>
+  <script src="leaderboard.js?v=20261128-street-scores" defer></script>
+  <script src="street-run.js?v=20261130-balintawak" defer></script>
+</head>
+<body class="mode-home street-home">
+  <main class="mode-shell street-shell">
+    <nav class="street-top" aria-label="Street Run">
+      <a class="mode-link street-return" href="./index.html">← Mode Select</a>
+      <button id="street-sound" class="street-button" type="button" aria-pressed="true">Sound on</button>
+    </nav>
+    <header class="street-heading">
+      <div>
+        <p id="street-chapter" class="street-kicker">Street Run · Chapter 1</p>
+        <h1 id="street-title">The Long Way Home</h1>
+      </div>
+      <p id="street-location" class="street-location">Tondo, Manila</p>
+      <p id="street-story" class="street-story">The shift is over, but the way home is blocked. Snatchers have grabbed the neighborhood’s pay envelopes and Kamote Riders patrol the alleys. Head west and take back the wages before Boss Mo locks the gate for the night.</p>
+    </header>
+
+    <section class="street-game" aria-labelledby="street-title">
+      <form id="street-setup" class="street-setup">
+        <fieldset>
+          <legend>Players</legend>
+          <div class="street-options">
+            <label><input type="radio" name="players" value="1" checked> Solo</label>
+            <label><input type="radio" name="players" value="2"> 2-player co-op</label>
+          </div>
+        </fieldset>
+        <label class="street-picker">
+          <span>Player 1</span>
+          <img id="street-portrait-1" width="48" height="60" alt="">
+          <select id="street-fighter-1"></select>
+        </label>
+        <label id="street-choice-2" class="street-picker" hidden>
+          <span>Player 2</span>
+          <img id="street-portrait-2" width="48" height="60" alt="">
+          <select id="street-fighter-2"></select>
+        </label>
+        <button id="street-start" class="street-button street-primary" type="submit" disabled>Start run</button>
+      </form>
+      <div id="street-hud" class="street-hud" hidden>
+        <div class="street-player">
+          <strong id="street-name-1"></strong>
+          <progress id="street-health-1" max="100" value="100" aria-label="Player 1 health"></progress>
+          <span id="street-weapon-1"></span>
+        </div>
+        <div id="street-player-2" class="street-player" hidden>
+          <strong id="street-name-2"></strong>
+          <progress id="street-health-2" max="100" value="100" aria-label="Player 2 health"></progress>
+          <span id="street-weapon-2"></span>
+        </div>
+        <!-- JT-2026/11/28 - show the total for the current solo or co-op run -->
+        <div class="street-score"><strong>Score</strong> <output id="street-score">0</output></div>
+        <button id="street-pause" class="street-button" type="button">Pause</button>
+      </div>
+      <div id="street-boss" class="street-boss" hidden>
+        <strong id="street-boss-name">Boss Mo</strong>
+        <progress id="street-boss-health" value="0" aria-label="Boss Mo health"></progress>
+      </div>
+      <p id="street-status" class="street-status" role="status">Loading the streets of Tondo…</p>
+      <div class="street-stage">
+        <canvas id="street-canvas" width="960" height="480" aria-label="Street Run game area"></canvas>
+        <div id="street-result" class="street-result" hidden>
+          <div>
+            <h2 id="street-result-title"></h2>
+            <p id="street-result-copy"></p>
+            <button id="street-continue" class="street-button street-primary" type="button"></button>
+            <button id="street-setup-button" class="street-button" type="button">Fighter selection</button>
+            <!-- JT-2026/11/28 - show the result and save status for the street run board -->
+            <div id="street-rank" class="rank-result" data-rank-result="street-run" hidden>
+              <p id="street-final-score"></p>
+              <p data-rank-message role="status"></p>
+              <button class="rank-button rank-secondary" type="button" data-rank-retry hidden>Retry saving</button>
+              <a id="street-rank-link" href="./index.html#leaderboard-street-run">Street Run leaderboard</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="street-touch" class="street-touch" hidden>
+        <div class="street-touch-row" aria-label="Player 1 touch controls" data-player="0">
+          <button type="button" data-action="left" aria-label="Player 1 move left">←</button>
+          <button type="button" data-action="right" aria-label="Player 1 move right">→</button>
+          <button type="button" data-action="jump" aria-label="Player 1 jump">↑</button>
+          <button type="button" data-action="drop" aria-label="Player 1 drop">↓</button>
+          <button type="button" data-action="fire">P1 Fire</button>
+        </div>
+        <div id="street-touch-2" class="street-touch-row" aria-label="Player 2 touch controls" data-player="1" hidden>
+          <button type="button" data-action="left" aria-label="Player 2 move left">←</button>
+          <button type="button" data-action="right" aria-label="Player 2 move right">→</button>
+          <button type="button" data-action="jump" aria-label="Player 2 jump">↑</button>
+          <button type="button" data-action="drop" aria-label="Player 2 drop">↓</button>
+          <button type="button" data-action="fire">P2 Fire</button>
+        </div>
+      </div>
+    </section>
+    <section class="street-guide" aria-labelledby="street-guide-title">
+      <h2 id="street-guide-title">Controls &amp; pickups</h2>
+      <p><strong>Player 1</strong> <kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> jump · <kbd>S</kbd> drop through a platform · <kbd>F</kbd> fire</p>
+      <p><strong>Player 2</strong> <kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> jump · <kbd>↓</kbd> drop through a platform · <kbd>L</kbd> fire</p>
+      <p>Hold fire to throw. <strong>Energy Wave</strong> and <strong>Basooka</strong> give 60 seconds of unlimited shots. <strong>Damage Up</strong> boosts every shot for the chapter.</p>
+      <p>Earn points from K.O.s and the first time you collect each pickup. Your score carries into the next chapter. Co-op partners share one score.</p>
+    </section>
+  </main>
+</body>
+</html>

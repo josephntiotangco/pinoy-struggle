@@ -9,13 +9,17 @@
   <!-- <meta name="description" content="Choose Juan or Gloria for Arena or Survival, or explore monsters and maps in the Pinoy Struggle Dex."> -->
   <!-- JT-2026/11/27 - include jose in the public fighter lineup -->
   <!-- JT-2026/11/27 - include maria in the public fighter lineup -->
-  <meta name="description" content="Choose Juan, Ana, Jose, or Maria for Arena or Survival, or explore monsters and maps in the Pinoy Struggle Dex.">
+  <!-- <meta name="description" content="Choose Juan, Ana, Jose, or Maria for Arena or Survival, or explore monsters and maps in the Pinoy Struggle Dex."> -->
+  <!-- JT-2026/11/28 - include street run in mode select -->
+  <meta name="description" content="Choose Juan, Ana, Jose, or Maria for Arena, Survival, or Street Run.">
   <title>Pinoy Struggle · Select Mode</title>
   <!-- JT-2026/11/24 - use the pinoy struggle icon in the browser tab -->
   <link rel="icon" type="image/png" sizes="48x48" href="assets/ps-favicon.png">
   <!-- <link rel="stylesheet" href="mode-select.css"> -->
   <!-- JT-2026/11/28 - load the fighter description layout -->
-  <link rel="stylesheet" href="mode-select.css?v=20261128-fighter-bios">
+  <!-- <link rel="stylesheet" href="mode-select.css?v=20261128-fighter-bios"> -->
+  <!-- JT-2026/11/28 - load the street run card layout on the mode list -->
+  <link rel="stylesheet" href="mode-select.css?v=20261128-street-run">
   <!-- JT-2026/11/24 - load the shared ultimate animation and the skill preview -->
   <!-- <script src="almighty-push.js" defer></script> -->
   <!-- JT-2026/11/25 - load the fighter roster before the skill previews -->
@@ -29,7 +33,9 @@
   <link rel="stylesheet" href="leaderboard.css">
   <!-- <script src="leaderboard.js" defer></script> -->
   <!-- JT-2026/11/28 - update the leaderboard display for ana -->
-  <script src="leaderboard.js?v=20261128-ana" defer></script>
+  <!-- <script src="leaderboard.js?v=20261128-ana" defer></script> -->
+  <!-- JT-2026/11/28 - include the street run rankings in the leaderboard -->
+  <script src="leaderboard.js?v=20261128-street-scores" defer></script>
 </head>
 <!-- <body class="mode-home"> -->
 <!-- JT-2026/11/26 - put player entry before the web mode selection -->
@@ -101,6 +107,15 @@
       <a class="skill-jump" href="#skills">Preview skills</a>
     </div>
     <nav class="mode-grid" aria-labelledby="mode-heading">
+      <!-- JT-2026/11/30 - feature street run above the arena and survival cards -->
+      <a class="mode-card street-card" href="./street-run.html">
+        <img src="assets/arcade/previews/tondo_0.jpg" width="480" height="270" alt="">
+        <div class="mode-card-copy">
+          <h2>Street Run</h2>
+          <p>Fight through five chapters from Tondo to Balintawak, solo or in local co-op.</p>
+          <span class="mode-action">Play Street Run</span>
+        </div>
+      </a>
       <a class="mode-card arena-card" href="./arena.html">
         <img src="assets/arcade/previews/malacaniang_0.jpg" width="480" height="270" alt="">
         <div class="mode-card-copy">
@@ -192,6 +207,9 @@
       <div class="rank-actions" role="group" aria-label="Leaderboard mode">
         <button class="rank-button" type="button" data-rank-mode="arena" aria-pressed="true">Arena</button>
         <button class="rank-button" type="button" data-rank-mode="survival" aria-pressed="false">Survival</button>
+        <!-- JT-2026/11/28 - keep solo and co-op scores on separate boards -->
+        <button class="rank-button" type="button" data-rank-mode="street-run" aria-pressed="false">Street Run Solo</button>
+        <button class="rank-button" type="button" data-rank-mode="street-run-coop" aria-pressed="false">Street Run Co-op</button>
       </div>
       <p id="rank-status" class="rank-status" role="status"></p>
       <p id="rank-personal-best" class="rank-best" hidden></p>
