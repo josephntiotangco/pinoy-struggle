@@ -54,6 +54,15 @@ Beat Loans and choose **Next chapter · G. Araneta Avenue** to enter **Chapter 4
 
 Beat Baha and choose **Next chapter · Balintawak** to enter **Chapter 5 · The Price of Getting By**. Fight Petrolyo, E-bikes, and Traffic on the way to the supply depot. At the depot, step out of **Taas Presyo’s Price Crush** and use the warning lines to dodge the rising price tags.
 
+<!-- JT-2026/12/01 - explain how to reach and clear the padre faura chapter -->
+Beat Taas Presyo and choose **Next chapter · Padre Faura** to enter **Chapter 6 · The Long Wait for Justice**. Get past Matapobre and Lipunan on the sidewalk, and dodge the paperwork Politiko throws from the balconies. At the courthouse, jump over **Justice Delayed’s gavel shockwave** and step out of the marked lanes before the case files fall.
+
+<!-- JT-2026/12/01 - explain how to cross the palace route and defeat politiko -->
+Beat Justice Delayed and choose **Next chapter · Malacañang** to enter **Chapter 7 · Behind Closed Gates**. Fight Kahirapan, Matapobre, and Stress to reach the palace gate. Cross to the unmarked side when **Politiko** prepares Executive Order, and use the guard platforms to fire between the Red Tape lanes.
+
+<!-- JT-2026/12/01 - explain the final delivery and the maypajo boss attacks -->
+Beat Politiko and choose **Next chapter · Maypajo** to enter **Chapter 8 · The Last Delivery**. Get the relief jeepney past Lubak, E-bikes, and Snatchers. At the relief center, move out of **Adik’s Corner Ambush** landing zone and use the loading platforms to avoid the debris from Alley Volley.
+
 | Player | Move | Jump | Drop through a platform | Fire |
 | --- | --- | --- | --- | --- |
 | 1 | A / D | W | S | F |
@@ -62,6 +71,8 @@ Beat Baha and choose **Next chapter · Balintawak** to enter **Chapter 5 · The 
 Hold fire to throw. Pick up **Energy Wave** or **Basooka** for 60 seconds of unlimited shots. **Damage Up** boosts your current weapon and any later shots for the rest of the chapter. Jump over Boss Mo’s ground wave or change height to dodge his barrage.
 
 Jump onto ledges to reach lookouts and extra power-ups. Lookouts throw down at players passing below. Score comes from knockouts and the first time you collect each pickup spot during a run. A weapon that respawns can still renew your power-up. In co-op, both fighters contribute to one shared score.
+
+<!-- JT-2026/12/01 - list points for the remaining campaign enemies -->
 
 | Knockout | Points | Pickup | Points |
 | --- | ---: | --- | ---: |
@@ -80,6 +91,13 @@ Jump onto ledges to reach lookouts and extra power-ups. Lookouts throw down at p
 | Baha | 2,500 | | |
 | Petrolyo | 250 | | |
 | Taas Presyo | 3,000 | | |
+| Matapobre | 200 | | |
+| Lipunan | 250 | | |
+| Politiko | 275 | | |
+| Justice Delayed | 3,500 | | |
+| Kahirapan | 300 | | |
+| Politiko (palace boss) | 4,000 | | |
+| Adik | 6,000 | | |
 
 <!-- ## Controls -->
 <!-- JT-2026/11/23 - distinguish arena controls from survival controls -->

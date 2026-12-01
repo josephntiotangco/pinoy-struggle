@@ -21,11 +21,23 @@ const STREET_ENEMIES = {
   emotional: { art: "emotional_damage_0", health: 68, width: 58, height: 76, scale: .52, speed: 49, reach: 330, windup: .72, damage: 12, throwSpeed: 288 },
   lubak: { art: "lubak_sa_daan_0", health: 77, width: 68, height: 53, scale: .54, reach: 112, windup: .68, damage: 16, strike: 120 },
   petrolyo: { art: "gasoline_0", health: 117, width: 73, height: 86, scale: .57, speed: 82, reach: 103, windup: .66, damage: 19, strike: 118 },
+  //JT-2026/12/01 - mix quick chasers, wide strikes, and balcony throws in padre faura
+  matapobre: { art: "matapobre_0", health: 65, width: 57, height: 73, scale: .5, speed: 153, reach: 59, windup: .43, damage: 13, strike: 72 },
+  lipunan: { art: "lipunan_0", health: 104, width: 70, height: 82, scale: .56, speed: 69, reach: 108, windup: .75, damage: 17, strike: 124 },
+  politiko: { art: "congressman_0", health: 80, width: 62, height: 76, scale: .54, speed: 41, reach: 315, windup: .76, damage: 11, throwSpeed: 278 },
+  //JT-2026/12/01 - add kahirapan as a close range threat at the palace
+  kahirapan: { art: "kahirapan_0", health: 127, width: 75, height: 83, scale: .59, speed: 66, reach: 112, windup: .77, damage: 19, strike: 134 },
   boss: { art: "bossy_0", health: 520, width: 164, height: 198, scale: 1.22, moves: ["slam", "barrage"], coOpHealth: 180 },
   mayabang: { art: "mayabang_0", health: 690, width: 274, height: 111, scale: 1.52, moves: ["suv-dash", "debris"], coOpHealth: 235 },
   loans: { art: "loans_0", health: 820, width: 210, height: 207, scale: 1.43, moves: ["payment-due", "debt-volley"], coOpHealth: 270 },
   baha: { art: "baha_0", health: 950, width: 225, height: 182, scale: 1.5, moves: ["flood-surge", "downpour"], coOpHealth: 310 },
   inflation: { art: "inflation_0", health: 1060, width: 230, height: 198, scale: 1.55, moves: ["price-crush", "rising-prices"], coOpHealth: 350 },
+  //JT-2026/12/01 - give the courthouse boss its own gavel and paperwork attacks
+  injustice: { art: "injustice_0", health: 1180, width: 224, height: 210, scale: 1.57, moves: ["gavel-slam", "docket-drop"], coOpHealth: 380 },
+  //JT-2026/12/01 - make the final politiko taller and give it palace attacks
+  politikoBoss: { art: "congressman_0", health: 1320, width: 232, height: 222, scale: 1.65, moves: ["executive-order", "red-tape"], coOpHealth: 420 },
+  //JT-2026/12/01 - let the maypajo boss chase fighters across the final arena
+  adik: { art: "adik_0", health: 1500, width: 199, height: 216, scale: 1.65, moves: ["corner-ambush", "alley-volley"], coOpHealth: 500 },
 };
 const STREET_SHOTS = {
   throw: { name: "Throw", damage: 11, speed: 505, delay: .29, radius: 5, color: "#f8e2b7", cue: "throw" },
@@ -43,6 +55,8 @@ const STREET_CUES = {
   pickup: ["modestas123123-cash-register-kaching-sound-effect-125042.mp3", 0, .36],
   impact: ["rsf_studios-car-crash-swerving-and-crash-592672.mp3", .36, .42],
   thump: ["dragon-studio-boom-copyright-free-487662.mp3", 0, .27],
+  //JT-2026/12/01 - use the gavel sound when justice delayed strikes
+  gavel: ["hammer.mp3", 1.68, .35],
 };
 
 //JT-2026/11/28 - wire the chapter setup, hud, and local inputs
@@ -428,6 +442,43 @@ function updateStreetEnemy(enemy, players, dt) {
           kind, time, edge: enemy.x + enemy.spec.width / 2, speed: 405,
           tags: [{ y: STREET_FLOOR - 23, rise: 35 }, { y: STREET_FLOOR - 88, rise: 64 }, { y: STREET_FLOOR - 147, rise: 86 }],
         };
+      } else if (kind === "gavel-slam") {
+        //JT-2026/12/01 - mark the low lane from the gavel to the far edge
+        enemy.attack = { kind, time: time + .24, edge: enemy.x + enemy.spec.width / 2, top: STREET_FLOOR - 54 };
+      } else if (kind === "docket-drop") {
+        //JT-2026/12/01 - mark the columns where falling case files will land
+        const zones = [...new Set(players.map(player => Math.round(player.x / 16) * 16))];
+        enemy.attack = { kind, time: time + .12, zones, radius: 41, top: 52 };
+      } else if (kind === "executive-order") {
+        //JT-2026/12/01 - warn which side of the palace gate is about to close
+        const divider = 630;
+        const towardExit = target.x >= divider;
+        enemy.attack = {
+          kind, time: time + .58,
+          start: towardExit ? divider : 0,
+          end: towardExit ? streetView.width : divider,
+        };
+      } else if (kind === "red-tape") {
+        //JT-2026/12/01 - mark low and high tape lanes with a gap for the guard platforms
+        enemy.attack = { kind, time, edge: enemy.x + enemy.spec.width / 2, rows: [STREET_FLOOR - 15, STREET_FLOOR - 156] };
+      } else if (kind === "corner-ambush") {
+        //JT-2026/12/01 - lock the landing spot so the fighter can move away before impact
+        const landing = Math.max(218, Math.min(streetView.width - 110, Math.round(target.x / 12) * 12));
+        enemy.direction = Math.sign(landing - enemy.x) || enemy.direction;
+        enemy.attack = {
+          kind, time: time + .13, origin: enemy.x, landing, flight: 0,
+          radius: 87, top: STREET_FLOOR - 59,
+        };
+      } else if (kind === "alley-volley") {
+        //JT-2026/12/01 - aim debris toward the nearest fighter after landing
+        enemy.direction = Math.sign(target.x - enemy.x) || enemy.direction;
+        enemy.attack = {
+          kind, time, edge: enemy.x + enemy.direction * 72,
+          projectiles: [
+            { y: STREET_FLOOR - 16, speed: enemy.direction * 450, fall: 0 },
+            { y: STREET_FLOOR - 155, speed: enemy.direction * 378, fall: -28 },
+          ],
+        };
       } else if (kind === "debt-volley") {
         const aimed = Math.max(230, Math.min(STREET_FLOOR - 68, target.y - 48));
         enemy.attack = { kind, time, rows: [STREET_FLOOR - 16, aimed] };
@@ -524,6 +575,63 @@ function resolveStreetEnemyAttack(enemy, players, dt) {
       });
     }
     playStreetCue("pickup");
+  } else if (attack.kind === "gavel-slam") {
+    //JT-2026/12/01 - send the gavel shockwave through the marked ground lane
+    streetRun.hazards.push({
+      x: attack.edge, y: (attack.top + STREET_FLOOR) / 2, speed: 475,
+      width: 106, height: STREET_FLOOR - attack.top, damage: 30, life: 1.8, kind: "gavel-wave",
+    });
+    streetSparks(attack.edge, STREET_FLOOR - 8, "#ecb875", 22);
+    playStreetCue("gavel");
+  } else if (attack.kind === "docket-drop") {
+    //JT-2026/12/01 - let the falling stacks hit fighters until they reach the floor
+    const fall = 405;
+    for (const x of attack.zones) {
+      streetRun.hazards.push({
+        x, y: attack.top, speed: 0, fall, width: attack.radius * 2 - 28, height: 32,
+        damage: 24, life: (STREET_FLOOR - attack.top) / fall, kind: "case-file",
+      });
+    }
+    playStreetCue("throw");
+  } else if (attack.kind === "executive-order") {
+    //JT-2026/12/01 - hit fighters on the marked side when the order lands
+    for (const player of players) {
+      if (player.x >= attack.start && player.x < attack.end) hurtStreetPlayer(player, 31);
+    }
+    for (let x = attack.start + 40; x < attack.end; x += 80) {
+      streetSparks(x, STREET_FLOOR - 9, "#ec7463", 8);
+    }
+    playStreetCue("thump");
+  } else if (attack.kind === "red-tape") {
+    //JT-2026/12/01 - sweep the marked lanes with horizontal red tape
+    for (const y of attack.rows) {
+      streetRun.hazards.push({
+        x: attack.edge, y, speed: 410, width: 98, height: 20,
+        damage: 23, life: 1.7, kind: "red-tape",
+      });
+    }
+    playStreetCue("throw");
+  } else if (attack.kind === "corner-ambush") {
+    //JT-2026/12/01 - move adik through the jump and test the marked ground area at landing
+    attack.flight = Math.min(1, attack.flight + dt / .52);
+    enemy.x = attack.origin + (attack.landing - attack.origin) * attack.flight;
+    enemy.y = STREET_FLOOR - Math.sin(attack.flight * Math.PI) * 94;
+    if (attack.flight < 1) return;
+    enemy.y = STREET_FLOOR;
+    for (const player of players) {
+      if (Math.abs(player.x - attack.landing) < attack.radius && player.y > attack.top) hurtStreetPlayer(player, 34);
+    }
+    streetSparks(attack.landing, STREET_FLOOR - 10, "#eea774", 25);
+    playStreetCue("thump");
+  } else if (attack.kind === "alley-volley") {
+    //JT-2026/12/01 - throw debris along the marked paths in either direction
+    for (const projectile of attack.projectiles) {
+      streetRun.hazards.push({
+        ...projectile, x: attack.edge, width: 59, height: 22,
+        damage: 26, life: 2.3, kind: "debris",
+      });
+    }
+    playStreetCue("throw");
   } else if (attack.kind === "flood-surge") {
     streetRun.hazards.push({
       x: enemy.x + enemy.spec.width / 2, y: (attack.top + STREET_FLOOR) / 2, speed: 450,
@@ -874,7 +982,9 @@ function drawStreetEnemy(enemy) {
   if (enemy.hurt) ctx.filter = "brightness(1.5)";
   drawStreetSprite(enemy.spec.art, STREET_MONSTER_FRAME, row, column, enemy.x, enemy.y, enemy.spec.scale, enemy.direction);
   ctx.restore();
-  if (!attack || attack.time <= 0) return;
+  // if (!attack || attack.time <= 0) return;
+  //JT-2026/12/01 - keep the ambush warning visible until adik lands
+  if (!attack || (attack.time <= 0 && attack.kind !== "corner-ambush")) return;
   ctx.fillStyle = "#ff884c88";
   if (attack.kind === "slam") {
     ctx.fillRect(enemy.x + 75, STREET_FLOOR - 8, streetView.width - enemy.x, 8);
@@ -908,6 +1018,53 @@ function drawStreetEnemy(enemy) {
     for (const { y, rise } of attack.tags) {
       ctx.moveTo(attack.edge, y);
       ctx.lineTo(streetView.width, y - rise * distance / attack.speed);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (attack.kind === "gavel-slam") {
+    //JT-2026/12/01 - show the jump clearance before the gavel hits
+    ctx.fillStyle = "#e9a15b62";
+    ctx.fillRect(attack.edge, attack.top, streetView.width - attack.edge, STREET_FLOOR - attack.top);
+    ctx.fillStyle = "#f8ba7a";
+    ctx.fillRect(attack.edge, STREET_FLOOR - 5, streetView.width - attack.edge, 5);
+  } else if (attack.kind === "docket-drop") {
+    //JT-2026/12/01 - show where each stack will drop before release
+    for (const x of attack.zones) {
+      ctx.fillStyle = "#f3e3b13d";
+      ctx.fillRect(x - attack.radius, attack.top, attack.radius * 2, STREET_FLOOR - attack.top);
+      ctx.fillStyle = "#ffe8af";
+      ctx.fillRect(x - attack.radius, attack.top, attack.radius * 2, 4);
+    }
+  } else if (attack.kind === "executive-order") {
+    //JT-2026/12/01 - distinguish the closed side from the safe part of the arena
+    const width = attack.end - attack.start;
+    ctx.fillStyle = "#a52a413f";
+    ctx.fillRect(attack.start, 0, width, STREET_FLOOR);
+    ctx.fillStyle = "#ff9b7c";
+    ctx.fillRect(attack.start, STREET_FLOOR - 5, width, 5);
+    ctx.font = "bold 16px monospace";
+    ctx.fillText("EXECUTIVE ORDER", attack.start + (width - 144) / 2, 100);
+  } else if (attack.kind === "red-tape") {
+    //JT-2026/12/01 - warn the player at the same heights as the tape collision
+    ctx.fillStyle = "#d3506899";
+    for (const y of attack.rows) ctx.fillRect(attack.edge, y - 10, streetView.width - attack.edge, 20);
+  } else if (attack.kind === "corner-ambush") {
+    //JT-2026/12/01 - show the ground area threatened by the landing
+    const left = attack.landing - attack.radius;
+    ctx.fillStyle = "#e1845980";
+    ctx.fillRect(left, attack.top, attack.radius * 2, STREET_FLOOR - attack.top);
+    ctx.fillStyle = "#ffd38a";
+    ctx.fillRect(left, STREET_FLOOR - 5, attack.radius * 2, 5);
+  } else if (attack.kind === "alley-volley") {
+    //JT-2026/12/01 - draw the debris trajectory from the current side of the arena
+    ctx.strokeStyle = "#ffc97c99";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([9, 7]);
+    ctx.beginPath();
+    for (const { y, speed, fall } of attack.projectiles) {
+      const edge = speed > 0 ? streetView.width : 0;
+      ctx.moveTo(attack.edge, y);
+      ctx.lineTo(edge, y + (edge - attack.edge) / speed * fall);
     }
     ctx.stroke();
     ctx.setLineDash([]);
@@ -996,6 +1153,23 @@ function drawStreetHazard(hazard) {
     ctx.fillStyle = "#663d2c";
     ctx.font = "bold 14px monospace";
     ctx.fillText("₱↑", x + 10, y + 16);
+    return;
+  }
+  //JT-2026/12/01 - distinguish court documents and the gavel wave from other hazards
+  if (hazard.kind === "case-file" || hazard.kind === "gavel-wave") {
+    const documents = hazard.kind === "case-file";
+    ctx.fillStyle = documents ? "#f0dfba" : "#e39251b8";
+    ctx.fillRect(x, y, hazard.width, hazard.height);
+    ctx.fillStyle = documents ? "#8e6458" : "#ffd79b";
+    for (let band = 0; band < 3; band++) ctx.fillRect(x + 5, y + 6 + band * 7, hazard.width - 10, 2);
+    return;
+  }
+  //JT-2026/12/01 - draw fast red ribbons across each marked lane
+  if (hazard.kind === "red-tape") {
+    ctx.fillStyle = "#871f3d";
+    ctx.fillRect(x, y, hazard.width, hazard.height);
+    ctx.fillStyle = "#f3837d";
+    for (let stripe = 6; stripe < hazard.width; stripe += 18) ctx.fillRect(x + stripe, y + 2, 8, hazard.height - 4);
     return;
   }
   ctx.fillStyle = hazard.kind === "slam" ? "#ff9358" : hazard.kind === "notice" ? "#eadebf" : "#ffc278";

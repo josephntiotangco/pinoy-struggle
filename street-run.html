@@ -5,7 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171917">
-  <meta name="description" content="Play five chapters from Tondo to Balintawak in Pinoy Struggle Street Run, solo or in local co-op.">
+  <!-- <meta name="description" content="Play five chapters from Tondo to Balintawak in Pinoy Struggle Street Run, solo or in local co-op."> -->
+  <!-- JT-2026/12/01 - include maypajo in the campaign description -->
+  <meta name="description" content="Play eight chapters from Tondo to Maypajo in Pinoy Struggle Street Run, solo or in local co-op.">
   <title>Street Run · The Long Way Home</title>
   <link rel="icon" type="image/png" sizes="48x48" href="assets/ps-favicon.png">
   <link rel="stylesheet" href="mode-select.css?v=20261128-street-run">
@@ -14,12 +16,16 @@
   <link rel="stylesheet" href="street-run.css?v=20261201-offline-solo">
   <link rel="stylesheet" href="leaderboard.css">
   <script src="playable-fighters.js?v=20261128-ana" defer></script>
-  <script src="street-run-stage.js?v=20261130-balintawak" defer></script>
+  <!-- <script src="street-run-stage.js?v=20261130-balintawak" defer></script> -->
+  <!-- JT-2026/12/01 - load the campaign manifest with the maypajo route -->
+  <script src="street-run-stage.js?v=20261201-maypajo" defer></script>
   <!-- <script src="leaderboard.js?v=20261128-street-scores" defer></script> -->
   <!-- <script src="street-run.js?v=20261130-balintawak" defer></script> -->
   <!-- JT-2026/12/01 - load guest results and the shared solo-compatible game -->
   <script src="leaderboard.js?v=20261201-optional-nickname" defer></script>
-  <script src="street-run.js?v=20261201-offline-solo" defer></script>
+  <!-- <script src="street-run.js?v=20261201-offline-solo" defer></script> -->
+  <!-- JT-2026/12/01 - load the maypajo boss chase and debris attacks -->
+  <script src="street-run.js?v=20261201-maypajo" defer></script>
 </head>
 <body class="mode-home street-home">
   <main class="mode-shell street-shell">
