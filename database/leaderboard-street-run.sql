@@ -3,7 +3,9 @@ BEGIN;
 
 ALTER TABLE leaderboard_runs
   ADD COLUMN IF NOT EXISTS points integer CHECK (points > 0),
-  ADD COLUMN IF NOT EXISTS partner_fighter text CHECK (partner_fighter IN ('juan', 'ana', 'jose', 'maria')),
+  -- ADD COLUMN IF NOT EXISTS partner_fighter text CHECK (partner_fighter IN ('juan', 'ana', 'jose', 'maria')),
+  -- JT-2026/12/01 - support elmer as the co-op partner on new runs
+  ADD COLUMN IF NOT EXISTS partner_fighter text CHECK (partner_fighter IN ('juan', 'ana', 'jose', 'maria', 'elmer')),
   DROP CONSTRAINT IF EXISTS leaderboard_runs_mode_check;
 
 ALTER TABLE leaderboard_runs
@@ -11,7 +13,9 @@ ALTER TABLE leaderboard_runs
 
 ALTER TABLE leaderboard_bests
   ADD COLUMN IF NOT EXISTS points integer CHECK (points > 0),
-  ADD COLUMN IF NOT EXISTS partner_fighter text CHECK (partner_fighter IN ('juan', 'ana', 'jose', 'maria')),
+  -- ADD COLUMN IF NOT EXISTS partner_fighter text CHECK (partner_fighter IN ('juan', 'ana', 'jose', 'maria')),
+  -- JT-2026/12/01 - allow elmer as the co-op partner on new personal bests
+  ADD COLUMN IF NOT EXISTS partner_fighter text CHECK (partner_fighter IN ('juan', 'ana', 'jose', 'maria', 'elmer')),
   DROP CONSTRAINT IF EXISTS leaderboard_bests_mode_check;
 
 ALTER TABLE leaderboard_bests

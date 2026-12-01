@@ -11,7 +11,9 @@
   <!-- JT-2026/11/27 - include maria in the public fighter lineup -->
   <!-- <meta name="description" content="Choose Juan, Ana, Jose, or Maria for Arena or Survival, or explore monsters and maps in the Pinoy Struggle Dex."> -->
   <!-- JT-2026/11/28 - include street run in mode select -->
-  <meta name="description" content="Choose Juan, Ana, Jose, or Maria for Arena, Survival, or Street Run.">
+  <!-- <meta name="description" content="Choose Juan, Ana, Jose, or Maria for Arena, Survival, or Street Run."> -->
+  <!-- JT-2026/12/01 - include elmer in the mode selection description -->
+  <meta name="description" content="Choose Juan, Ana, Jose, Maria, or Elmer for Arena, Survival, or Street Run.">
   <title>Pinoy Struggle · Select Mode</title>
   <!-- JT-2026/11/24 - use the pinoy struggle icon in the browser tab -->
   <link rel="icon" type="image/png" sizes="48x48" href="assets/ps-favicon.png">
@@ -19,7 +21,9 @@
   <!-- JT-2026/11/28 - load the fighter description layout -->
   <!-- <link rel="stylesheet" href="mode-select.css?v=20261128-fighter-bios"> -->
   <!-- JT-2026/11/28 - load the street run card layout on the mode list -->
-  <link rel="stylesheet" href="mode-select.css?v=20261128-street-run">
+  <!-- <link rel="stylesheet" href="mode-select.css?v=20261128-street-run"> -->
+  <!-- JT-2026/12/01 - load the landing page update history styles -->
+  <link rel="stylesheet" href="mode-select.css?v=20261201-updates">
   <!-- JT-2026/11/24 - load the shared ultimate animation and the skill preview -->
   <!-- <script src="almighty-push.js" defer></script> -->
   <!-- JT-2026/11/25 - load the fighter roster before the skill previews -->
@@ -27,19 +31,26 @@
   <!-- <script src="skill-preview.js" defer></script> -->
   <!-- JT-2026/11/28 - load the current fighter and preview scripts together -->
   <script src="almighty-push.js?v=20261128-gondola" defer></script>
-  <script src="playable-fighters.js?v=20261128-ana" defer></script>
-  <script src="skill-preview.js?v=20261128-ana" defer></script>
+  <!-- <script src="playable-fighters.js?v=20261128-ana" defer></script> -->
+  <!-- <script src="skill-preview.js?v=20261128-ana" defer></script> -->
+  <!-- JT-2026/12/01 - load elmer's fighter data and preview animations together -->
+  <script src="playable-fighters.js?v=20261201-elmer" defer></script>
+  <script src="skill-preview.js?v=20261201-elmer" defer></script>
   <!-- JT-2026/11/26 - load the web player entry and public leaderboard -->
   <!-- <link rel="stylesheet" href="leaderboard.css"> -->
   <!-- JT-2026/12/01 - keep mode selection visible while the nickname is optional -->
-  <link rel="stylesheet" href="leaderboard.css?v=20261201-optional-nickname">
+  <!-- <link rel="stylesheet" href="leaderboard.css?v=20261201-optional-nickname"> -->
+  <!-- JT-2026/12/01 - style the street run difficulty filter -->
+  <link rel="stylesheet" href="leaderboard.css?v=20261201-street-difficulty">
   <!-- <script src="leaderboard.js" defer></script> -->
   <!-- JT-2026/11/28 - update the leaderboard display for ana -->
   <!-- <script src="leaderboard.js?v=20261128-ana" defer></script> -->
   <!-- JT-2026/11/28 - include the street run rankings in the leaderboard -->
   <!-- <script src="leaderboard.js?v=20261128-street-scores" defer></script> -->
   <!-- JT-2026/12/01 - offer leaderboard entry on the fighter selection page -->
-  <script src="leaderboard.js?v=20261201-optional-nickname" defer></script>
+  <!-- <script src="leaderboard.js?v=20261201-optional-nickname" defer></script> -->
+  <!-- JT-2026/12/01 - allow filtering street run rankings by difficulty -->
+  <script src="leaderboard.js?v=20261201-street-difficulty" defer></script>
 </head>
 <!-- <body class="mode-home"> -->
 <!-- JT-2026/11/26 - put player entry before the web mode selection -->
@@ -118,6 +129,11 @@
           <img src="assets/arcade/previews/hero_maria.png" alt="" width="128" height="160">
           <span>Maria</span>
         </button>
+        <!-- JT-2026/12/01 - show elmer's normal stance in fighter selection -->
+        <button type="button" data-fighter="elmer" aria-pressed="false">
+          <img src="assets/arcade/previews/hero_elmer.png" alt="" width="128" height="160">
+          <span>Elmer</span>
+        </button>
       </div>
       <!-- JT-2026/11/28 - show the selected fighter's background below the portraits -->
       <div class="fighter-details">
@@ -140,8 +156,8 @@
         <div class="mode-card-copy">
           <h2>Street Run</h2>
           <!-- <p>Fight through five chapters from Tondo to Balintawak, solo or in local co-op.</p> -->
-          <!-- JT-2026/12/01 - show the complete eight chapter street run campaign -->
-          <p>Fight through eight chapters from Tondo to Maypajo, solo or in local co-op.</p>
+          <!-- JT-2026/12/01 - show the nine chapter street run route to batasan -->
+          <p>Fight through nine chapters from Tondo to Batasan, solo or in local co-op.</p>
           <span class="mode-action">Play Street Run</span>
         </div>
       </a>
@@ -151,7 +167,9 @@
           <h2>Arena</h2>
           <!-- <p>Face one challenger at a time across 18 stages.</p> -->
           <!-- JT-2026/11/24 - advertise the twenty-stage arena campaign -->
-          <p>Face one challenger at a time across 20 stages.</p>
+          <!-- <p>Face one challenger at a time across 20 stages.</p> -->
+          <!-- JT-2026/12/01 - show the twenty-five arena matchups -->
+          <p>Face one challenger at a time across 25 stages.</p>
           <span class="mode-action">Play Arena</span>
         </div>
       </a>
@@ -163,7 +181,9 @@
           <!-- JT-2026/11/24 - show the expanded survival run from tondo to balintawak -->
           <!-- <p>Survive 15 waves from Tondo to Balintawak.</p> -->
           <!-- JT-2026/11/24 - show the expanded survival run through maypajo -->
-          <p>Survive 24 waves from Tondo to Maypajo.</p>
+          <!-- <p>Survive 24 waves from Tondo to Maypajo.</p> -->
+          <!-- JT-2026/12/01 - show the thirty-six wave survival run -->
+          <p>Survive 36 waves across 12 arenas.</p>
           <span class="mode-action">Play Survival</span>
         </div>
       </a>
@@ -239,6 +259,15 @@
         <!-- JT-2026/11/28 - keep solo and co-op scores on separate boards -->
         <button class="rank-button" type="button" data-rank-mode="street-run" aria-pressed="false">Street Run Solo</button>
         <button class="rank-button" type="button" data-rank-mode="street-run-coop" aria-pressed="false">Street Run Co-op</button>
+        <!-- JT-2026/12/01 - choose a difficulty within the selected street run leaderboard -->
+        <label id="rank-difficulty-filter" class="rank-difficulty" hidden>
+          Difficulty
+          <select id="rank-difficulty">
+            <option value="">Easy</option>
+            <option value="-normal" selected>Normal</option>
+            <option value="-hard">Hard</option>
+          </select>
+        </label>
       </div>
       <p id="rank-status" class="rank-status" role="status"></p>
       <p id="rank-personal-best" class="rank-best" hidden></p>
@@ -249,6 +278,164 @@
           <tbody id="rank-entries"></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- JT-2026/12/01 - show the complete game update history on the landing page -->
+    <section id="game-updates" class="mode-updates" aria-labelledby="updates-title">
+      <h2 id="updates-title">Game <strong>Updates</strong></h2>
+      <article class="mode-release">
+        <h3><time datetime="2026-12-01">December 1, 2026</time></h3>
+        <div class="mode-release-notes">
+          <!-- JT-2026/12/01 - announce the delivery rider and his special moves -->
+          <div>
+            <h4>Fighters</h4>
+            <ul>
+              <li>Elmer joins the roster. Preview Helmet Swipe, Parcel Throw, Parcel Barrage, Parcel Clothes Line, Pray, and Oversized Parcel Release on this page.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Arena</h4>
+            <ul>
+              <li>Walang Disiplina fights in Maypajo at Level 3. Rush Hour Horror fights at MRT Taft in Level 9.</li>
+              <li>The final three levels pit you against Calamity at Mayon, Tax at Malacañang, and PH Budget Debt at Batasan.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Survival</h4>
+            <ul>
+              <li>Walang Disiplina joins the Maypajo waves in Level 8.</li>
+              <li>Beat Adik to unlock MRT Taft, Mayon, Malacañang, and Batasan. Rush Hour Horror, Calamity, Tax, and PH Budget Debt close Levels 9–12.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Street Run</h4>
+            <ul>
+              <li>Chapter 9 takes the crew to Batasan to face PH Budget Debt.</li>
+              <li>Choose Easy, Normal, or Hard. Normal and Hard add gate defenders before each boss.</li>
+              <li>Every chapter gives fighters room to get ready before the first mobs and has a red Heal kit near the gate. It restores up to 35 HP and gives 0 points.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+      <article class="mode-release">
+        <h3><time datetime="2026-11-28">November 28, 2026</time></h3>
+        <div class="mode-release-notes">
+          <div>
+            <h4>Arena</h4>
+            <ul>
+              <li>Maria joins Arena with Hanger Slap, Hanger Throw, Merchandise Barrage, Gondola Push, and the one-hit K.O. Gondola Fall. Press <kbd>O</kbd> with two full Special Bars to drop a rack on your opponent.</li>
+              <li>Jose joins Arena with Newspaper Hack, Kick, Megaphone Blast, Giant Swing, and 3 Sword Style. His ultimate knocks out the opponent as the Santoryu cue starts.</li>
+              <li>Ana’s <kbd>L</kbd> special is now Rei Gun. The beam fires from her fingertip.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Survival</h4>
+            <ul>
+              <li>Maria joins Survival. Merchandise Barrage throws clothes and shoes in three volleys. Gondola Push rolls through enemies in its lane. Gondola Fall drops one rack on each active enemy for a one-hit K.O.</li>
+              <li>Jose joins Survival. Megaphone Blast and Giant Swing shoot across the map. 3 Sword Style immediately knocks out all active enemies when cast.</li>
+              <li>Ana’s Rei Gun now fires from her fingertip and hits enemies in the same lane.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+      <article class="mode-release">
+        <h3><time datetime="2026-11-25">November 25, 2026</time></h3>
+        <div class="mode-release-notes">
+          <div>
+            <h4>Arena</h4>
+            <ul>
+              <li>Ana joins Arena with Slap, Throw, Kick Barrage, and the one-hit K.O. Spirit Bomb.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Survival</h4>
+            <ul>
+              <li>Ana joins Survival. Kick Barrage hits nearby enemies and Spirit Bomb clears the field.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+      <article class="mode-release">
+        <h3><time datetime="2026-11-24">November 24, 2026</time></h3>
+        <div class="mode-release-notes">
+          <div>
+            <h4>Arena</h4>
+            <ul>
+              <li>Taas Presyo fights at Balintawak in Level 9. Justice Delayed fights on Padre Faura in Level 14. Arena now has 20 levels.</li>
+              <li>Monster attacks have sounds matched to the roster, including Taas Presyo's cash register and Justice Delayed's gavel.</li>
+              <li>Almighty Push requires two full Special Bars and empties the meter. Press <kbd>O</kbd> or tap Almighty Push to knock out your opponent on the spoken cue.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Survival</h4>
+            <ul>
+              <li><strong>Level 8 · Maypajo.</strong> Beat Politiko to unlock three waves with Lubak, Ebike, and Snatcher. Adik makes his Survival debut as the final boss.</li>
+              <li><strong>Level 7 · Malacañang.</strong> Beat Justice Delayed to unlock three waves with Matapobre, Stress, and Kahirapan. Politiko closes the level.</li>
+              <li><strong>Level 6 · Padre Faura.</strong> Beat Taas Presyo to unlock three waves with Matapobre, Lipunan, and Politiko. Justice Delayed closes the level.</li>
+              <li><strong>Level 5 · Balintawak.</strong> Beat Baha to unlock three waves with Ebike, Petrolyo, and Traffic. Taas Presyo closes the level.</li>
+              <li>Monster attacks now have sound cues, from vehicle effects to Taas Presyo's cash register.</li>
+              <li><strong>Almighty Push.</strong> Press <kbd>O</kbd> or tap Almighty Push with two full Special Bars to knock out every enemy on the field on the spoken cue. The cast empties the meter.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+      <article class="mode-release">
+        <h3><time datetime="2026-11-23">November 23, 2026</time></h3>
+        <div class="mode-release-notes">
+          <div>
+            <h4>Arena</h4>
+            <ul>
+              <li>Hold <kbd>U</kbd> or the Pray touch button to fill Juan’s Special Bars. Punches and kicks now add less charge.</li>
+              <li>Kamehame Haduken, Konoha Senpu, and Pray each have a new sound.</li>
+              <li>Kamehame Haduken now deals 100 damage. Konoha Senpu deals 60.</li>
+              <li>Juan has a new punch animation.</li>
+              <li>Juan starts each round on the right, with his HP and Special Bars on that side.</li>
+              <li>Boss Mo joins BGC at Level 9, and Loans closes the 18-level campaign.</li>
+              <li>Fight Bills, Stress, Emotional Damage, and Loans at Bahay.</li>
+              <li>Fight Snatcher, Traffic, and Mayabang on EDSA.</li>
+              <li>See every backdrop and its levels in Arena Previews below the opponent ladder.</li>
+              <li>Lubak na Daan is now called Lubak.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Survival</h4>
+            <ul>
+              <li><strong>Level 4 · G. Araneta.</strong> Defeat Loans to unlock three new waves with Lubak, Traffic, and Baha. Survival now has 12 waves.</li>
+              <li><strong>Juan deals more damage.</strong> Punch deals 30, Kick deals 50, Konoha Senpu deals 80 per enemy hit, and Kamehame Haduken deals 120.</li>
+              <li><strong>Level 3 · Bahay.</strong> Face Bills, Stress, and Emotional Damage, then defeat Loans.</li>
+              <li><strong>Level 2 · EDSA.</strong> Take on Ebike and Traffic, with Mayabang as the boss.</li>
+              <li><strong>Survival mode.</strong> Start in Tondo from Mode Select. Each Charge Token fills one Special Bar.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+      <article class="mode-release">
+        <h3><time datetime="2026-11-22">November 22, 2026</time></h3>
+        <div class="mode-release-notes">
+          <div>
+            <h4>Arena</h4>
+            <ul>
+              <li>The campaign now has 16 levels. Face Lipunan in Tondo at Level 7, Traffic in BGC at Level 8, and Baha on G. Araneta Avenue at Level 10.</li>
+              <li>Lubak na Daan and Ebike joined the Maypajo fights. The ladder shows every opponent’s portrait and marks who’s next.</li>
+              <li>Petrolyo, Bills, Stress, and Emotional Damage now fight in BGC.</li>
+              <li>Fight music and sound effects are on by default. Use the sound button to mute them.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+      <article class="mode-release">
+        <h3><time datetime="2026-11-19">November 19, 2026</time></h3>
+        <div class="mode-release-notes">
+          <div>
+            <h4>Arena</h4>
+            <ul>
+              <li>Snatcher and Kahirapan joined the ladder.</li>
+              <li>Juan can store up to three Special Bars. Each special spends one full bar.</li>
+              <li>Hold back to block all damage, even when cornered.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
     </section>
 
     <!-- JT-2026/11/24 - credit the creator at the bottom of the landing page -->

@@ -13,7 +13,9 @@
   <!-- <meta name="description" content="Fight through 24 waves as Juan or Gloria across eight 2.5D survival arenas from Tondo to Maypajo."> -->
   <!-- JT-2026/11/27 - include jose in the survival fighter lineup -->
   <!-- JT-2026/11/27 - include maria in the survival fighter lineup -->
-  <meta name="description" content="Fight through 24 waves as Juan, Ana, Jose, or Maria across eight 2.5D survival arenas from Tondo to Maypajo.">
+  <!-- <meta name="description" content="Fight through 24 waves as Juan, Ana, Jose, or Maria across eight 2.5D survival arenas from Tondo to Maypajo."> -->
+  <!-- JT-2026/12/01 - include all five fighters and the twelve survival arenas -->
+  <meta name="description" content="Fight through 36 waves as Juan, Ana, Jose, Maria, or Elmer across 12 survival arenas.">
   <title>Pinoy Struggle Survival</title>
   <!-- JT-2026/11/24 - use the pinoy struggle icon in the browser tab -->
   <link rel="icon" type="image/png" sizes="48x48" href="assets/ps-favicon.png">
@@ -22,14 +24,18 @@
   <link rel="stylesheet" href="mode-select.css">
   <link rel="preload" as="image" href="assets/arcade/tondo_0.jpg">
   <!-- JT-2026/11/24 - load the shared monster cues before survival starts -->
-  <script src="monster-audio.js" defer></script>
+  <!-- <script src="monster-audio.js" defer></script> -->
+  <!-- JT-2026/12/01 - load the new monster sounds -->
+  <script src="monster-audio.js?v=20261201-batasan" defer></script>
   <!-- JT-2026/11/24 - load the shared almighty push timing before survival starts -->
   <!-- <script src="almighty-push.js" defer></script> -->
   <!-- JT-2026/11/25 - load the shared fighter selection and ana's moves -->
   <!-- <script src="playable-fighters.js" defer></script> -->
   <!-- JT-2026/11/28 - refresh the shared cast and fighter scripts together -->
   <script src="almighty-push.js?v=20261128-gondola" defer></script>
-  <script src="playable-fighters.js?v=20261128-ana" defer></script>
+  <!-- <script src="playable-fighters.js?v=20261128-ana" defer></script> -->
+  <!-- JT-2026/12/01 - load the shared elmer moves before survival -->
+  <script src="playable-fighters.js?v=20261201-elmer" defer></script>
   <!-- JT-2026/11/26 - track survival scores only in the web page -->
   <link rel="stylesheet" href="leaderboard.css">
   <!-- <script src="leaderboard.js" defer></script> -->
@@ -37,7 +43,9 @@
   <script src="leaderboard.js?v=20261201-optional-nickname" defer></script>
   <!-- <script src="survival.js" defer></script> -->
   <!-- JT-2026/11/28 - use the survival script that recognizes ana -->
-  <script src="survival.js?v=20261128-ana" defer></script>
+  <!-- <script src="survival.js?v=20261128-ana" defer></script> -->
+  <!-- JT-2026/12/01 - load the expanded survival campaign and elmer's move set -->
+  <script src="survival.js?v=20261201-elmer" defer></script>
 </head>
 <body>
   <!-- JT-2026/11/23 - give the survival game its own arena hud and controls -->
@@ -73,7 +81,9 @@
           <!-- JT-2026/11/24 - initialize the hud with five levels -->
           <!-- <span id="level">Level 1 / 5</span> -->
           <!-- JT-2026/11/24 - initialize the hud with eight survival levels -->
-          <span id="level">Level 1 / 8</span>
+          <!-- <span id="level">Level 1 / 8</span> -->
+          <!-- JT-2026/12/01 - show the total number of arenas -->
+          <span id="level">Level 1 / 12</span>
           <div class="wave-counter"><span>Wave</span><strong id="wave">01 / 03</strong></div>
           <span id="remaining">3 threats</span>
         </div>
@@ -88,7 +98,9 @@
           <!-- JT-2026/11/24 - show the new survival objective before the run begins -->
           <!-- <p id="screen-copy">Survive 15 waves across five arenas.</p> -->
           <!-- JT-2026/11/24 - show the twenty-four-wave survival goal -->
-          <p id="screen-copy">Survive 24 waves across eight arenas.</p>
+          <!-- <p id="screen-copy">Survive 24 waves across eight arenas.</p> -->
+          <!-- JT-2026/12/01 - show the new survival goal -->
+          <p id="screen-copy">Survive 36 waves across 12 arenas.</p>
           <button id="start" class="primary" type="button" disabled>Loading arena…</button>
           <!-- JT-2026/11/26 - show score save status and the web leaderboard on the result panel -->
           <div class="rank-result" data-rank-result="survival">
@@ -140,9 +152,9 @@
     </section>
 
     <!-- JT-2026/11/23 - show recent survival changes below the wave guide -->
+    <!--
     <section class="game-updates" aria-labelledby="updates-title">
       <h2 id="updates-title">Game Updates</h2>
-      <!-- JT-2026/11/28 - summarize the latest fighter and skill changes for survival -->
       <article class="update-entry">
         <h3><time datetime="2026-11-28">November 28, 2026</time></h3>
         <ul>
@@ -151,21 +163,15 @@
           <li>Ana’s Rei Gun now fires from her fingertip and hits enemies in the same lane.</li>
         </ul>
       </article>
-      <!-- JT-2026/11/25 - introduce ana's crowd attacks in survival -->
       <article class="update-entry">
         <h3><time datetime="2026-11-25">November 25, 2026</time></h3>
         <ul>
-          <!-- <li>Gloria joins Survival. Kick Barrage hits nearby enemies, Basooka hits enemies in its lane, and Spirit Bomb clears the field.</li> -->
-          <!-- JT-2026/11/28 - keep the original ana announcement focused on her debut -->
           <li>Ana joins Survival. Kick Barrage hits nearby enemies and Spirit Bomb clears the field.</li>
         </ul>
       </article>
-      <!-- JT-2026/11/24 - announce balintawak and the monster attack sounds -->
       <article class="update-entry">
         <h3><time datetime="2026-11-24">November 24, 2026</time></h3>
         <ul>
-          <!-- <li><strong>Level 5 · Balintawak.</strong> Beat Baha to unlock three more waves with Ebike, Petrolyo, and Traffic. Taas Presyo is the final boss.</li> -->
-          <!-- JT-2026/11/24 - list the new maypajo waves and their unlock path -->
           <li><strong>Level 8 · Maypajo.</strong> Beat Politiko to unlock three waves with Lubak, Ebike, and Snatcher. Adik makes his Survival debut as the final boss.</li>
           <li><strong>Level 7 · Malacañang.</strong> Beat Justice Delayed to unlock three waves with Matapobre, Stress, and Kahirapan. Politiko closes the level.</li>
           <li><strong>Level 6 · Padre Faura.</strong> Beat Taas Presyo to unlock three waves with Matapobre, Lipunan, and Politiko. Justice Delayed closes the level.</li>
@@ -185,6 +191,8 @@
         </ul>
       </article>
     </section>
+    -->
+    <!-- JT-2026/12/01 - move survival updates to the mode selection page -->
   </main>
 </body>
 </html>

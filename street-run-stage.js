@@ -67,6 +67,8 @@ const STREET_TONDO_STAGE = {
     { id: "wave-4", kind: "wave", x: 1070, platform: 11 },
     { id: "wave-5", kind: "wave", x: 785 },
     { id: "basooka-4", kind: "basooka", x: 703, platform: 12 },
+    //JT-2026/12/01 - place a one-time heal near the west gate
+    { id: "heal-1", kind: "heal", x: 890 },
   ],
 };
 
@@ -136,6 +138,8 @@ const STREET_EDSA_STAGE = {
     { id: "edsa-wave-4", kind: "wave", x: 1470, platform: 11 },
     { id: "edsa-damage-4", kind: "damage", x: 1045, platform: 12 },
     { id: "edsa-basooka-4", kind: "basooka", x: 770, platform: 14 },
+    //JT-2026/12/01 - place a one-time heal near the busway exit
+    { id: "edsa-heal-1", kind: "heal", x: 890 },
   ],
 };
 
@@ -208,6 +212,8 @@ const STREET_BAHAY_STAGE = {
     { id: "bahay-wave-4", kind: "wave", x: 1660, platform: 11 },
     { id: "bahay-damage-4", kind: "damage", x: 1190, platform: 13 },
     { id: "bahay-basooka-4", kind: "basooka", x: 742, platform: 15 },
+    //JT-2026/12/01 - place a one-time heal before the living room
+    { id: "bahay-heal-1", kind: "heal", x: 890 },
   ],
 };
 
@@ -286,6 +292,8 @@ const STREET_ARANETA_STAGE = {
     { id: "araneta-wave-4", kind: "wave", x: 1190, platform: 11 },
     { id: "araneta-damage-4", kind: "damage", x: 995, platform: 12 },
     { id: "araneta-basooka-4", kind: "basooka", x: 768, platform: 13 },
+    //JT-2026/12/01 - place a one-time heal near the relief route exit
+    { id: "araneta-heal-1", kind: "heal", x: 890 },
   ],
 };
 
@@ -363,6 +371,8 @@ const STREET_BALINTAWAK_STAGE = {
     { id: "balintawak-wave-4", kind: "wave", x: 1550, platform: 13 },
     { id: "balintawak-damage-4", kind: "damage", x: 1040, platform: 15 },
     { id: "balintawak-basooka-4", kind: "basooka", x: 774, platform: 16 },
+    //JT-2026/12/01 - place a one-time heal before the supply depot
+    { id: "balintawak-heal-1", kind: "heal", x: 890 },
   ],
 };
 
@@ -443,6 +453,8 @@ const STREET_PADRE_FAURA_STAGE = {
     { id: "faura-wave-4", kind: "wave", x: 1465, platform: 15 },
     { id: "faura-damage-4", kind: "damage", x: 975, platform: 17 },
     { id: "faura-basooka-4", kind: "basooka", x: 764, platform: 18 },
+    //JT-2026/12/01 - place a one-time heal near the court entrance
+    { id: "faura-heal-1", kind: "heal", x: 890 },
   ],
 };
 
@@ -525,6 +537,8 @@ const STREET_MALACANANG_STAGE = {
     { id: "palace-wave-4", kind: "wave", x: 1360, platform: 15 },
     { id: "palace-damage-4", kind: "damage", x: 962, platform: 17 },
     { id: "palace-basooka-4", kind: "basooka", x: 775, platform: 18 },
+    //JT-2026/12/01 - place a one-time heal near the palace gate
+    { id: "palace-heal-1", kind: "heal", x: 890 },
   ],
 };
 
@@ -609,6 +623,86 @@ const STREET_MAYPAJO_STAGE = {
     { id: "maypajo-wave-4", kind: "wave", x: 1530, platform: 15 },
     { id: "maypajo-damage-4", kind: "damage", x: 1000, platform: 17 },
     { id: "maypajo-basooka-4", kind: "basooka", x: 775, platform: 18 },
+    //JT-2026/12/01 - place a one-time heal before the relief center
+    { id: "maypajo-heal-1", kind: "heal", x: 890 },
+  ],
+};
+
+//JT-2026/12/01 - follow the relief budget from maypajo to batasan
+const STREET_BATASAN_STAGE = {
+  title: "Where the Budget Went",
+  location: "Batasan, Quezon City",
+  backdrop: "batasan_0.jpg",
+  story: "The jeepney made it to Maypajo, but the delivery covered only a fraction of the relief promised. The crew carries the receipts to Batasan. Fight past the crowd and reach the hearing room, where PH Budget Debt is sitting on the accounts.",
+  route: "Head left toward the hearing room. Use the raised walkways to avoid train charges and reach supply pickups.",
+  sign: "HEARING ROOM",
+  challenge: "Step out of the marked expense zones. Use the raised walkways to dodge the incoming paperwork.",
+  victory: "The crew brings the receipts into the open, and the neighborhood can finally see where its relief money went.",
+  defeat: "The hearing room doors are still locked, and the relief accounts are out of reach.",
+  palette: { curb: "#96896a", stripe: "#cfb979", post: "#546159", deck: "#354740", edge: "#a7b38e", seam: "#718271" },
+  length: 6120,
+  platforms: [
+    { x: 5650, y: 356, width: 238 }, { x: 5460, y: 296, width: 242 },
+    { x: 5140, y: 354, width: 249 }, { x: 4920, y: 300, width: 241 },
+    { x: 4630, y: 357, width: 252 }, { x: 4410, y: 299, width: 245 },
+    { x: 4090, y: 357, width: 255 }, { x: 3770, y: 304, width: 248 },
+    { x: 3420, y: 360, width: 244 }, { x: 3190, y: 300, width: 236 },
+    { x: 2860, y: 353, width: 246 }, { x: 2520, y: 307, width: 244 },
+    { x: 2200, y: 357, width: 262 }, { x: 1950, y: 301, width: 236 },
+    { x: 1630, y: 355, width: 246 }, { x: 1370, y: 302, width: 216 },
+    { x: 1070, y: 355, width: 244 }, { x: 920, y: 298, width: 227 },
+    { x: 674, y: 346, width: 181 }, { x: 476, y: 290, width: 194 },
+  ],
+  enemies: [
+    { id: "batasan-unruly-1", kind: "unruly", x: 5800 },
+    { id: "batasan-rush-1", kind: "rushHour", x: 5520 },
+    { id: "batasan-tax-1", kind: "tax", x: 5250 },
+    { id: "batasan-unruly-2", kind: "unruly", x: 5060 },
+    { id: "batasan-calamity-1", kind: "calamity", x: 4820 },
+    { id: "batasan-rush-2", kind: "rushHour", x: 4545 },
+    { id: "batasan-unruly-3", kind: "unruly", x: 4330 },
+    { id: "batasan-tax-2", kind: "tax", x: 4120 },
+    { id: "batasan-calamity-2", kind: "calamity", x: 3840 },
+    { id: "batasan-unruly-4", kind: "unruly", x: 3630 },
+    { id: "batasan-rush-3", kind: "rushHour", x: 3430 },
+    { id: "batasan-tax-3", kind: "tax", x: 3170 },
+    { id: "batasan-unruly-5", kind: "unruly", x: 2950 },
+    { id: "batasan-tax-4", kind: "tax", x: 2720 },
+    { id: "batasan-calamity-3", kind: "calamity", x: 2490 },
+    { id: "batasan-rush-4", kind: "rushHour", x: 2260 },
+    { id: "batasan-unruly-6", kind: "unruly", x: 2070 },
+    { id: "batasan-tax-5", kind: "tax", x: 1840 },
+    { id: "batasan-unruly-7", kind: "unruly", x: 1610 },
+    { id: "batasan-calamity-4", kind: "calamity", x: 1390 },
+    { id: "batasan-unruly-8", kind: "unruly", x: 1240 },
+    { id: "batasan-tax-6", kind: "tax", x: 1080 },
+    { id: "batasan-tax-7", kind: "tax", x: 932 },
+    { id: "batasan-lookout-1", kind: "tax", x: 5710, platform: 0 },
+    { id: "batasan-lookout-2", kind: "tax", x: 5480, platform: 1 },
+    { id: "batasan-lookout-3", kind: "tax", x: 4980, platform: 3 },
+    { id: "batasan-lookout-4", kind: "unruly", x: 4480, platform: 5 },
+    { id: "batasan-lookout-5", kind: "tax", x: 3810, platform: 7 },
+    { id: "batasan-lookout-6", kind: "tax", x: 3250, platform: 9 },
+    { id: "batasan-lookout-7", kind: "unruly", x: 2600, platform: 11 },
+    { id: "batasan-lookout-8", kind: "tax", x: 2020, platform: 13 },
+    { id: "batasan-lookout-9", kind: "unruly", x: 1470, platform: 15 },
+    { id: "batasan-lookout-10", kind: "tax", x: 1000, platform: 17 },
+  ],
+  boss: { id: "batasan-budget-debt", kind: "budgetDebt", name: "PH Budget Debt", x: 216 },
+  pickups: [
+    { id: "batasan-wave-1", kind: "wave", x: 5920 },
+    { id: "batasan-damage-1", kind: "damage", x: 5580, platform: 1 },
+    { id: "batasan-basooka-1", kind: "basooka", x: 5100 },
+    { id: "batasan-wave-2", kind: "wave", x: 4490, platform: 5 },
+    { id: "batasan-damage-2", kind: "damage", x: 4180, platform: 6 },
+    { id: "batasan-basooka-2", kind: "basooka", x: 3670 },
+    { id: "batasan-wave-3", kind: "wave", x: 3000, platform: 10 },
+    { id: "batasan-damage-3", kind: "damage", x: 2610, platform: 11 },
+    { id: "batasan-basooka-3", kind: "basooka", x: 2110 },
+    { id: "batasan-wave-4", kind: "wave", x: 1510, platform: 15 },
+    { id: "batasan-damage-4", kind: "damage", x: 1160, platform: 16 },
+    { id: "batasan-basooka-4", kind: "basooka", x: 772, platform: 18 },
+    { id: "batasan-heal-1", kind: "heal", x: 890 },
   ],
 };
 
@@ -621,6 +715,8 @@ const STREET_POINT_VALUES = {
   matapobre: 200, lipunan: 250, politiko: 275, injustice: 3500,
   kahirapan: 300, politikoBoss: 4000,
   adik: 6000,
+  //JT-2026/12/01 - score the batasan encounters and boss clear
+  unruly: 150, rushHour: 275, calamity: 325, tax: 250, budgetDebt: 7000,
   wave: 50, basooka: 75, damage: 100,
 };
 // const STREET_RUN_STAGES = [STREET_TONDO_STAGE, STREET_EDSA_STAGE, STREET_BAHAY_STAGE, STREET_ARANETA_STAGE, STREET_BALINTAWAK_STAGE];
@@ -628,15 +724,40 @@ const STREET_POINT_VALUES = {
 const STREET_RUN_STAGES = [
   STREET_TONDO_STAGE, STREET_EDSA_STAGE, STREET_BAHAY_STAGE,
   STREET_ARANETA_STAGE, STREET_BALINTAWAK_STAGE, STREET_PADRE_FAURA_STAGE,
-  STREET_MALACANANG_STAGE, STREET_MAYPAJO_STAGE,
+  // STREET_MALACANANG_STAGE, STREET_MAYPAJO_STAGE,
+  //JT-2026/12/01 - continue from maypajo into batasan
+  STREET_MALACANANG_STAGE, STREET_MAYPAJO_STAGE, STREET_BATASAN_STAGE,
 ];
 for (const stage of STREET_RUN_STAGES) {
+  //JT-2026/12/01 - extend the east end so fighters can approach the first mobs
+  stage.length += 480;
   stage.points = Object.fromEntries(
-    [...stage.enemies, stage.boss, ...stage.pickups].map(({ id, kind }) => [id, STREET_POINT_VALUES[kind]])
+    // [...stage.enemies, stage.boss, ...stage.pickups].map(({ id, kind }) => [id, STREET_POINT_VALUES[kind]])
+    //JT-2026/12/01 - exclude healing pickups from ranked events
+    [...stage.enemies, stage.boss, ...stage.pickups]
+      .filter(({ kind }) => kind !== "heal")
+      .map(({ id, kind }) => [id, STREET_POINT_VALUES[kind]])
   );
 }
 const STREET_RUN_POINTS = Object.assign({}, ...STREET_RUN_STAGES.map(stage => stage.points));
 
+//JT-2026/12/01 - share difficulty rules and ranking suffixes across the game and api
+const STREET_RUN_DIFFICULTIES = {
+  easy: { label: "Easy", suffix: "", minionHealth: 1, bossHealth: 1, damage: 1, recovery: 1, defenders: 0,
+    description: "Original Street Run pacing. Reach the gate to fight the boss." },
+  normal: { label: "Normal", suffix: "-normal", minionHealth: 1.25, bossHealth: 1.4, damage: 1.1, recovery: 1, defenders: 4,
+    description: "Tougher enemies and four gate defenders per chapter." },
+  hard: { label: "Hard", suffix: "-hard", minionHealth: 1.55, bossHealth: 1.85, damage: 1.25, recovery: .86, defenders: 6,
+    description: "Heavier hits, shorter attack recovery, and six gate defenders per chapter." },
+};
+
 if (typeof module !== "undefined") {
-  module.exports = { stages: STREET_RUN_STAGES, points: STREET_RUN_POINTS };
+  // module.exports = { stages: STREET_RUN_STAGES, points: STREET_RUN_POINTS };
+  //JT-2026/12/01 - use the same gate requirements when recording ranked clears
+  module.exports = { stages: STREET_RUN_STAGES, points: STREET_RUN_POINTS, difficulties: STREET_RUN_DIFFICULTIES, gateDefenders: streetGateDefenders };
+}
+
+//JT-2026/12/01 - pick the last grounded enemies so the gate encounter has no unreachable targets
+function streetGateDefenders(stage, rules) {
+  return rules.defenders ? stage.enemies.filter(enemy => enemy.platform === undefined).slice(-rules.defenders) : [];
 }

@@ -45,6 +45,10 @@
 /* JT-2026/11/26 - keep both ranking modes readable on narrow screens */
 .rank-board { margin-top: 26px; padding: 16px clamp(10px, 3vw, 28px); border: 1px solid #826b45; background: #1a1814; }
 .rank-board h2 { margin: 0 0 12px; color: #f5c65d; }
+/* JT-2026/12/01 - make the street run difficulty filter match the leaderboard tabs */
+.rank-difficulty { display: flex; gap: 6px; align-items: center; }
+.rank-difficulty[hidden] { display: none; }
+.rank-difficulty select { min-height: 42px; padding: 5px 8px; color: #fae2aa; background: #241e16; border: 1px solid #a88a4f; font: inherit; }
 .rank-table-scroll { overflow-x: auto; }
 .rank-board table { width: 100%; border-collapse: collapse; text-align: left; }
 .rank-caption { padding: 12px 0 7px; color: #d4c7aa; text-align: left; }

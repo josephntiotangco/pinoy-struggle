@@ -74,9 +74,50 @@ const LEVELS = [
     name: "Maypajo", backdrop: "maypajo", boss: "adik",
     spawns: [[1.45, 2.25], [14.35, 2.6], [2.4, 8.45], [13.65, 8.2], [7.75, 1.4], [11.1, 8.7]],
     waves: [
-      ["lubak", "ebike", "snatcher", "lubak", "ebike"],
-      ["ebike", "lubak", "snatcher", "lubak", "ebike", "lubak"],
-      ["adik", "ebike", "lubak", "snatcher", "lubak", "ebike"],
+      // ["lubak", "ebike", "snatcher", "lubak", "ebike"],
+      // ["ebike", "lubak", "snatcher", "lubak", "ebike", "lubak"],
+      // ["adik", "ebike", "lubak", "snatcher", "lubak", "ebike"],
+      //JT-2026/12/01 - bring walang disiplina into the existing maypajo waves
+      ["lubak", "ebike", "unruly", "lubak", "ebike"],
+      ["ebike", "lubak", "snatcher", "unruly", "ebike", "lubak"],
+      ["adik", "ebike", "lubak", "unruly", "lubak", "ebike"],
+    ],
+  },
+  //JT-2026/12/01 - extend survival through four arenas while preserving existing wave numbers
+  {
+    name: "MRT Taft", backdrop: "mrtTaft", boss: "rushHour",
+    spawns: [[1.5, 2.4], [14.35, 2.25], [2.15, 8.25], [13.7, 8.4], [8, 1.2], [10.95, 8.5]],
+    waves: [
+      ["unruly", "traffic", "ebike", "unruly", "traffic"],
+      ["ebike", "traffic", "unruly", "traffic", "ebike", "unruly"],
+      ["rushHour", "unruly", "traffic", "ebike", "unruly", "traffic"],
+    ],
+  },
+  {
+    name: "Mayon", backdrop: "mayon", boss: "calamity",
+    spawns: [[1.7, 2.45], [14.05, 2.3], [2.6, 8.15], [13.65, 8.35], [7.9, 1.25], [10.8, 8.6]],
+    waves: [
+      ["lubak", "petrolyo", "lubak", "kahirapan", "petrolyo"],
+      ["petrolyo", "kahirapan", "lubak", "kahirapan", "petrolyo", "lubak"],
+      ["calamity", "lubak", "petrolyo", "kahirapan", "lubak", "petrolyo"],
+    ],
+  },
+  {
+    name: "Malacañang · Tax", backdrop: "malacaniang", boss: "tax",
+    spawns: [[1.65, 2.2], [14.3, 2.4], [2.4, 8.2], [13.85, 8.3], [8.05, 1.35], [11, 8.5]],
+    waves: [
+      ["bills", "politiko", "stress", "bills", "politiko"],
+      ["politiko", "bills", "kahirapan", "stress", "bills", "politiko"],
+      ["tax", "bills", "politiko", "kahirapan", "stress", "bills"],
+    ],
+  },
+  {
+    name: "Batasan", backdrop: "batasan", boss: "budgetDebt",
+    spawns: [[1.45, 2.45], [14.4, 2.5], [2.3, 8.45], [13.7, 8.25], [7.95, 1.3], [11.25, 8.65]],
+    waves: [
+      ["unruly", "bills", "politiko", "kahirapan", "bills"],
+      ["bills", "kahirapan", "unruly", "politiko", "bills", "kahirapan"],
+      ["budgetDebt", "bills", "politiko", "unruly", "kahirapan", "bills"],
     ],
   },
 ];
@@ -172,6 +213,27 @@ const ENEMIES = {
     sprite: "adik", name: "Adik", hint: "Chases quickly and strikes after a short warning. Keep moving outside the ring.", boss: true,
     health: 765, radius: .71, size: 1.36, speed: 2.24, trigger: 2.1, reach: 2.65, windup: .6, duration: 1.02, delay: .86, damage: 30,
   },
+  //JT-2026/12/01 - give the new survival enemies lane charges and readable warning rings
+  unruly: {
+    sprite: "unruly", name: "Walang Disiplina", hint: "Rushes close before swinging. Keep moving past the warning ring.",
+    health: 132, radius: .46, size: 1.1, speed: 2.38, trigger: 1.45, reach: 1.73, windup: .41, duration: .83, delay: .82, damage: 16,
+  },
+  rushHour: {
+    sprite: "rushHour", name: "Rush Hour Horror", hint: "Charges the marked train lane. Move sideways during the warning.", boss: true, vehicle: true,
+    health: 830, radius: .95, size: 1.45, speed: 1.58, trigger: 6.55, reach: 1.24, windup: 1.02, duration: 1.66, delay: 1.22, damage: 32, dash: 10.4,
+  },
+  calamity: {
+    sprite: "calamity", name: "Calamity", hint: "Its disaster strike covers a wide ring. Back away when it starts to glow.", boss: true,
+    health: 890, radius: .87, size: 1.46, speed: 1.46, trigger: 2.85, reach: 3.52, windup: 1.09, duration: 1.64, delay: 1.19, damage: 34,
+  },
+  tax: {
+    sprite: "tax", name: "Tax", hint: "Closes in before a heavy Deduction Slam. Step outside the ring.", boss: true,
+    health: 945, radius: .83, size: 1.42, speed: 1.64, trigger: 2.62, reach: 3.25, windup: .94, duration: 1.50, delay: 1.12, damage: 35,
+  },
+  budgetDebt: {
+    sprite: "budgetDebt", name: "PH Budget Debt", hint: "Charges Budget Blast across a broad ring. Use the windup to get clear.", boss: true,
+    health: 1020, radius: .91, size: 1.50, speed: 1.52, trigger: 3.02, reach: 3.72, windup: 1.14, duration: 1.70, delay: 1.23, damage: 36,
+  },
 };
 const MOVES = {
   //JT-2026/11/23 - raise attack damage and award special charge on melee hits
@@ -236,6 +298,15 @@ const ART = {
   //JT-2026/11/24 - reuse the maypajo backdrop and adik fighter art
   maypajo: "maypajo_0.jpg",
   adik: "adik_0.png",
+  //JT-2026/12/01 - reuse the new arena artwork in the survival waves and previews
+  mrtTaft: "mrt_taft_0.jpg",
+  mayon: "mayon_0.jpg",
+  batasan: "batasan_0.jpg",
+  unruly: "unruly_0.png",
+  rushHour: "rush_hour_0.png",
+  calamity: "climate_change_0.png",
+  tax: "ph_taxes_0.png",
+  budgetDebt: "ph_budget_0.png",
   //JT-2026/11/25 - register ana's atlases with the survival art loader
   // ...Object.fromEntries(Object.values(GLORIA_ATLASES).map(id => [id, id + ".png"])),
   //JT-2026/11/28 - use ana for the fighter and her moves
@@ -244,6 +315,8 @@ const ART = {
   [JOSE_PROFILE.id]: JOSE_PROFILE.id + ".png",
   //JT-2026/11/27 - resolve maria's survival atlases with local game artwork
   ...Object.fromEntries(Object.values(MARIA_ATLASES).map(id => [id, id + ".png"])),
+  //JT-2026/12/01 - register elmer's combat and parcel atlases
+  ...Object.fromEntries(Object.values(ELMER_ATLASES).map(id => [id, id + ".png"])),
 };
 const SOUNDS = {
   music: ["freesound_community-video-game-music-loop-27629.mp3", .14, 0],
@@ -259,7 +332,9 @@ const SOUNDS = {
   //JT-2026/11/25 - load ana's strike effects alongside the existing clips
   // ...Object.fromEntries(Object.entries({ ...MONSTER_AUDIO, ...GLORIA_EFFECTS }).map(([name, { file, volume, offset, duration }]) => [name, [file, volume, offset, duration]])),
   //JT-2026/11/27 - play jose's recorded attacks during survival
-  ...Object.fromEntries(Object.entries({ ...MONSTER_AUDIO, ...ANA_EFFECTS, ...JOSE_EFFECTS, ...MARIA_EFFECTS }).map(([name, { file, volume, offset, duration }]) => [name, [file, volume, offset, duration]])),
+  // ...Object.fromEntries(Object.entries({ ...MONSTER_AUDIO, ...ANA_EFFECTS, ...JOSE_EFFECTS, ...MARIA_EFFECTS }).map(([name, { file, volume, offset, duration }]) => [name, [file, volume, offset, duration]])),
+  //JT-2026/12/01 - register elmer's attack and charge cues
+  ...Object.fromEntries(Object.entries({ ...MONSTER_AUDIO, ...ANA_EFFECTS, ...JOSE_EFFECTS, ...MARIA_EFFECTS, ...ELMER_EFFECTS }).map(([name, { file, volume, offset, duration }]) => [name, [file, volume, offset, duration]])),
 };
 const BAR = 100;
 const MAX_CHARGE = 3 * BAR;
@@ -275,8 +350,13 @@ const selectedFighterId = selectedFighter();
 const playingAna = selectedFighterId === "ana";
 const playingJose = selectedFighterId === "jose";
 const playingMaria = selectedFighterId === "maria";
-const alternateSkills = playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
-const playerSprite = playingJose ? JOSE_PROFILE.id : playingAna ? ANA_ATLASES.base : playingMaria ? MARIA_ATLASES.base : "hero";
+// const alternateSkills = playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
+// const playerSprite = playingJose ? JOSE_PROFILE.id : playingAna ? ANA_ATLASES.base : playingMaria ? MARIA_ATLASES.base : "hero";
+//JT-2026/12/01 - select elmer's moves sprites and pickup charge cue
+const playingElmer = selectedFighterId === "elmer";
+const alternateSkills = playingElmer ? ELMER_SKILLS : playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
+const playerSprite = playingElmer ? ELMER_ATLASES.base : playingJose ? JOSE_PROFILE.id : playingAna ? ANA_ATLASES.base : playingMaria ? MARIA_ATLASES.base : "hero";
+const survivalChargeCue = playingElmer ? ELMER_SKILLS.pray.effect : "chargeToken";
 const byId = id => document.getElementById(id);
 const ui = {
   arena: byId("arena"), canvas: byId("fight"), start: byId("start"), pause: byId("pause"), sound: byId("sound"),
@@ -324,6 +404,8 @@ if (alternateSkills) {
   const controlHint = document.querySelector(".control-hint");
   const specials = playingJose ? "Megaphone Blast and Giant Swing send projectiles across the field."
     : playingMaria ? "Merchandise Barrage throws three volleys. Gondola Push rolls through enemies in its lane."
+    //JT-2026/12/01 - describe elmer's parcels and motorcycle rush in the controls
+    : playingElmer ? "Parcel Barrage throws three volleys. Parcel Clothes Line rushes forward and hits enemies within reach."
     : "Kick Barrage hits nearby enemies and " + alternateSkills.haduken.label + " hits enemies in a lane.";
   if (controlHint) controlHint.textContent = "Pick up Charge Tokens to gain one Special Bar. " + specials + " " +
     alternateSkills.almightyPush.label + " needs two full bars and clears every enemy on the field.";
@@ -590,6 +672,11 @@ function updatePlayer(dt) {
   player.moving = false;
   if (player.attack) {
     const attack = player.attack;
+    //JT-2026/12/01 - slide elmer toward the target during the motorcycle windup
+    if (attack.move.rushSpeed) {
+      const rushing = Math.min(attack.elapsed + dt, attack.move.impact) - Math.max(attack.elapsed, attack.move.rushStart);
+      if (rushing > 0) move(player, player.aimX * rushing * attack.move.rushSpeed, player.aimZ * rushing * attack.move.rushSpeed);
+    }
     // attack.elapsed += dt;
     //JT-2026/11/24 - time the push impact to its spoken cue
     if (attack.kind === "almightyPush") advanceAlmightyPush(attack, dt);
@@ -713,7 +800,9 @@ function resolvePlayerAttack(player, attack) {
   if (kind === "almightyPush") {
     const targets = state.enemies.filter(enemy => enemy.health > 0);
     //JT-2026/11/28 - keep the impact art at each rack's landing point
-    if (move.dropStart) attack.dropTargets = targets.map(({ x, z }) => ({ x, z }));
+    // if (move.dropStart) attack.dropTargets = targets.map(({ x, z }) => ({ x, z }));
+    //JT-2026/12/01 - retain the parcel blast targets through the knockout animation
+    if (move.dropStart || move.release) attack.dropTargets = targets.map(({ x, z }) => ({ x, z }));
     for (const enemy of targets) hitEnemy(enemy, player, enemy.health, .95, false);
     burst(player.x, player.z, "#a6efff", 30);
     // showNotice("Almighty Push · " + targets.length + " K.O.", 1.4);
@@ -1020,6 +1109,13 @@ function render() {
       drawMariaGondolaFall(context, image, point.x, point.y, point.scale, attack.elapsed);
     }
   }
+  //JT-2026/12/01 - show oversized parcels flying to active enemies and detonating at impact
+  if (playingElmer && attack?.kind === "almightyPush" && attack.elapsed >= attack.move.release) {
+    const art = images.get(ELMER_ATLASES.fx);
+    const from = project(state.player.x, state.player.z);
+    const targets = attack.dropTargets ?? state.enemies.filter(enemy => enemy.health > 0);
+    for (const target of targets) drawElmerParcelRelease(context, art, from, project(target.x, target.z), attack.elapsed);
+  }
   for (const spark of state.sparks) drawSpark(spark);
 }
 
@@ -1156,6 +1252,8 @@ function fighterPose(fighter) {
     if (playingJose) return [sprite, ...joseSkillPose(attack.kind, attack.elapsed)];
     //JT-2026/11/28 - render maria's character frames from her base atlas
     if (playingMaria) return [sprite, ...mariaSkillPose(attack.kind, attack.elapsed)];
+    //JT-2026/12/01 - use the matching elmer sprite sequence for the current attack
+    if (playingElmer) return [sprite, ...elmerSkillPose(attack.kind, attack.elapsed)];
     const progress = attack.elapsed / attack.move.duration;
     const column = Math.min(3, Math.floor(progress * 4));
     //JT-2026/11/24 - show the third hero sheet through the full cast
@@ -1176,6 +1274,8 @@ function fighterPose(fighter) {
     if (playingJose) return [sprite, ...joseSkillPose("pray", progress * JOSE_SKILLS.pray.duration, true)];
     //JT-2026/11/27 - play maria's full prayer sequence during survival token pickup
     if (playingMaria) return [sprite, ...mariaSkillPose("pray", progress * MARIA_SKILLS.pray.duration, true)];
+    //JT-2026/12/01 - fit elmer's prayer sequence into the token pickup animation
+    if (playingElmer) return [sprite, ...elmerSkillPose("pray", progress * ELMER_SKILLS.pray.duration, true)];
     return ["actions", 1, clamp(Math.floor(progress * 7), 0, 6)];
   }
   return [sprite, fighter.moving ? 1 : 0, Math.floor(fighter.age * (fighter.moving ? 10 : 3.6)) % 4];
@@ -1199,6 +1299,8 @@ function drawFighter(fighter) {
   if (name === JOSE_PROFILE.id) frame = JOSE_FRAME;
   //JT-2026/11/28 - anchor maria's base sprites at their feet
   if (name === MARIA_ATLASES.base) frame = MARIA_FRAME;
+  //JT-2026/12/01 - anchor elmer's combat frames on the survival floor
+  if (name === ELMER_ATLASES.base) frame = ELMER_FRAME;
   const size = scale * (fighter.profile?.size ?? 1);
   context.fillStyle = "#0c10109c";
   context.beginPath();
@@ -1277,7 +1379,9 @@ function drawFighter(fighter) {
 function drawShot(shot) {
   //JT-2026/11/28 - draw maria's props without assuming every shot has its own move
   const projectile = shot.move?.projectile;
-  if (projectile?.atlas === MARIA_ATLASES.fx) {
+  // if (projectile?.atlas === MARIA_ATLASES.fx) {
+  //JT-2026/12/01 - render traveling parcels from elmer's effects atlas
+  if (projectile?.atlas) {
     const image = images.get(projectile.atlas);
     const point = project(shot.x, shot.z);
     context.save();
@@ -1455,14 +1559,18 @@ function updateChargeTokens(dt) {
   player.chargeAnimation = CHARGE_ANIMATION_TIME;
   player.moving = false;
   burst(token.x, token.z, "#8ff9db", 10);
-  playSound("chargeToken");
+  // playSound("chargeToken");
+  //JT-2026/12/01 - play elmer's own aura sound on token pickup
+  playSound(survivalChargeCue);
   showNotice("Charge Token · +1 Special Bar", 1.35);
 }
 
 //JT-2026/11/23 - stop the short pickup effect when its animation ends or juan is interrupted
 function endChargeAnimation(player) {
   player.chargeAnimation = 0;
-  recordings.get("chargeToken")?.pause();
+  // recordings.get("chargeToken")?.pause();
+  //JT-2026/12/01 - stop the selected aura sound when the pickup animation ends
+  recordings.get(survivalChargeCue)?.pause();
 }
 
 //JT-2026/11/23 - render a cross shaped charge token above its ground marker
@@ -1560,7 +1668,9 @@ function prepareLevelArt(index) {
   //JT-2026/11/25 - load only the chosen fighter's atlases and the current arena
   // const heroArt = playingGloria ? Object.values(GLORIA_ATLASES) : ["hero", "actions", "almightyPush"];
   //JT-2026/11/27 - load jose's own sprite pack for survival encounters
-  const heroArt = playingJose ? [playerSprite] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : ["hero", "actions", "almightyPush"];
+  // const heroArt = playingJose ? [playerSprite] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : ["hero", "actions", "almightyPush"];
+  //JT-2026/12/01 - preload elmer and his props before each survival level
+  const heroArt = playingElmer ? Object.values(ELMER_ATLASES) : playingJose ? [playerSprite] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : ["hero", "actions", "almightyPush"];
   const names = new Set([...heroArt, level.backdrop]);
   level.waves.flat().forEach(kind => names.add(ENEMIES[kind].sprite));
   return Promise.all([...names].map(async name => {

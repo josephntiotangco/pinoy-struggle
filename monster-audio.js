@@ -31,4 +31,10 @@ const MONSTER_ATTACK_CUES = {
   stress_0: "monsterGrunt",
   emotional_damage_0: "monsterImpact",
   loans_0: "monsterCash",
+  //JT-2026/12/01 - match street attacks train charges and fiscal strikes with existing cues
+  unruly_0: "monsterGrunt",
+  rush_hour_0: "monsterVehicle",
+  climate_change_0: "monsterImpact",
+  ph_taxes_0: "monsterCash",
+  ph_budget_0: "monsterCash",
 };

@@ -335,3 +335,33 @@
 /* JT-2026/11/28 - make street run visible alongside both arcade modes */
 .street-card { grid-column: 1 / -1; border-color: #ad6746; --mode-accent: #ffc28d; }
 .street-card img { object-position: center 65%; }
+
+/* JT-2026/12/01 - make the landing page update history readable on desktop and mobile */
+.mode-updates { margin-top: clamp(28px, 4vw, 48px); }
+.mode-updates h2 {
+  margin: 0 0 16px;
+  font: 400 clamp(2rem, 4vw, 3rem)/1 var(--mode-display);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.mode-updates h2 strong { color: var(--mode-gold); font-weight: inherit; }
+.mode-release {
+  display: grid;
+  grid-template-columns: minmax(140px, 19%) minmax(0, 1fr);
+  gap: 12px 24px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid #5c4c32;
+  background: #222019;
+}
+.mode-release + .mode-release { margin-top: 8px; }
+.mode-release h3, .mode-release h4 { margin: 0; }
+.mode-release h3 { color: var(--mode-gold); font: 700 .875rem/1.45 var(--mode-mono); }
+.mode-release h4 { font-size: .95rem; }
+.mode-release-notes { display: grid; gap: 12px; }
+.mode-release ul { margin: 5px 0 0; padding-inline-start: 20px; color: #e4d8bd; }
+.mode-release li + li { margin-top: 4px; }
+.mode-release kbd { color: #f6d685; }
+
+@media (max-width: 560px) {
+  .mode-release { grid-template-columns: minmax(0, 1fr); }
+}

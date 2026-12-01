@@ -12,8 +12,12 @@ CREATE TABLE IF NOT EXISTS leaderboard_runs (
   mode text NOT NULL CHECK (mode IN ('arena', 'survival')),
   -- fighter text NOT NULL CHECK (fighter IN ('juan', 'gloria')),
   -- JT-2026/11/28 - accept all four fighters on new ranked runs
-  fighter text NOT NULL CHECK (fighter IN ('juan', 'ana', 'jose', 'maria')),
-  cleared integer NOT NULL DEFAULT 0 CHECK (cleared BETWEEN 0 AND 24),
+  -- fighter text NOT NULL CHECK (fighter IN ('juan', 'ana', 'jose', 'maria')),
+  -- JT-2026/12/01 - allow elmer in ranked campaign runs
+  fighter text NOT NULL CHECK (fighter IN ('juan', 'ana', 'jose', 'maria', 'elmer')),
+  -- cleared integer NOT NULL DEFAULT 0 CHECK (cleared BETWEEN 0 AND 24),
+  -- JT-2026/12/01 - allow all thirty-six survival wave checkpoints
+  cleared integer NOT NULL DEFAULT 0 CHECK (cleared BETWEEN 0 AND 36),
   active_ms integer NOT NULL DEFAULT 0 CHECK (active_ms BETWEEN 0 AND 86400000),
   created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -26,8 +30,12 @@ CREATE TABLE IF NOT EXISTS leaderboard_bests (
   mode text NOT NULL CHECK (mode IN ('arena', 'survival')),
   -- fighter text NOT NULL CHECK (fighter IN ('juan', 'gloria')),
   -- JT-2026/11/28 - preserve any selected fighter on personal bests
-  fighter text NOT NULL CHECK (fighter IN ('juan', 'ana', 'jose', 'maria')),
-  cleared integer NOT NULL CHECK (cleared BETWEEN 1 AND 24),
+  -- fighter text NOT NULL CHECK (fighter IN ('juan', 'ana', 'jose', 'maria')),
+  -- JT-2026/12/01 - keep elmer as the fighter on a personal best
+  fighter text NOT NULL CHECK (fighter IN ('juan', 'ana', 'jose', 'maria', 'elmer')),
+  -- cleared integer NOT NULL CHECK (cleared BETWEEN 1 AND 24),
+  -- JT-2026/12/01 - store personal bests through the expanded campaign
+  cleared integer NOT NULL CHECK (cleared BETWEEN 1 AND 36),
   active_ms integer NOT NULL CHECK (active_ms BETWEEN 1 AND 86400000),
   achieved_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (player_key, mode)

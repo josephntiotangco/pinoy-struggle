@@ -3,6 +3,8 @@
 //JT-2026/11/26 - enable nickname entry and score reporting on the web pages
 (() => {
   const endpoint = "/api/leaderboard";
+  //JT-2026/12/01 - group street run difficulty boards under solo and co-op
+  const streetRankMode = /^(street-run(?:-coop)?)(-normal|-hard)?$/u;
   const form = document.getElementById("nickname-form");
   const result = document.querySelector("[data-rank-result]");
   const message = result?.querySelector("[data-rank-message]");
@@ -48,6 +50,8 @@
     const edit = document.getElementById("edit-nickname");
     const guest = document.getElementById("play-unranked");
     const board = document.getElementById("leaderboard");
+    //JT-2026/12/01 - keep the selected difficulty when switching street run leaderboards
+    const difficulty = document.getElementById("rank-difficulty");
     // const modeHeading = document.getElementById("mode-heading");
     let nickname = null;
 
@@ -75,7 +79,9 @@
         // modeHeading.focus();
         //JT-2026/12/01 - return focus to the selected fighter after saving
         document.querySelector('.fighter-options [aria-pressed="true"]')?.focus();
-        if (!board.hidden) loadBoard(board.querySelector('[aria-pressed="true"]').dataset.rankMode);
+        // if (!board.hidden) loadBoard(board.querySelector('[aria-pressed="true"]').dataset.rankMode);
+        //JT-2026/12/01 - refresh the exact difficulty board after saving a profile
+        if (!board.hidden) loadBoard(board.dataset.rankMode);
       } catch (error) {
         status.textContent = error.message;
         // if (error.status >= 500) guest.hidden = false;
@@ -111,8 +117,18 @@
 
     //JT-2026/11/26 - let the public board open from any web game result
     for (const tab of board.querySelectorAll("[data-rank-mode]")) {
-      tab.addEventListener("click", () => loadBoard(tab.dataset.rankMode));
+      // tab.addEventListener("click", () => loadBoard(tab.dataset.rankMode));
+      //JT-2026/12/01 - apply the difficulty filter to street run tabs
+      tab.addEventListener("click", () => {
+        const mode = tab.dataset.rankMode;
+        loadBoard(isStreetRanking(mode) ? mode + (difficulty?.value ?? "") : mode);
+      });
     }
+    //JT-2026/12/01 - show the selected difficulty for the active street run tab
+    difficulty?.addEventListener("change", () => {
+      const tab = board.querySelector('[data-rank-mode][aria-pressed="true"]');
+      loadBoard(tab.dataset.rankMode + difficulty.value);
+    });
     document.querySelector('a[href="#leaderboard"]').addEventListener("click", () => {
       if (location.hash === "#leaderboard") openBoard();
     });
@@ -153,6 +169,11 @@
         "#leaderboard-survival": "survival",
         "#leaderboard-street-run": "street-run",
         "#leaderboard-street-run-coop": "street-run-coop",
+        //JT-2026/12/01 - open the matching difficulty directly from the result screen
+        "#leaderboard-street-run-normal": "street-run-normal",
+        "#leaderboard-street-run-hard": "street-run-hard",
+        "#leaderboard-street-run-coop-normal": "street-run-coop-normal",
+        "#leaderboard-street-run-coop-hard": "street-run-coop-hard",
       }[location.hash];
       if (!mode) return;
       board.hidden = false;
@@ -170,12 +191,23 @@
     const status = document.getElementById("rank-status");
     const requestId = String(Number(board.dataset.requestId ?? 0) + 1);
     board.dataset.requestId = requestId;
+    //JT-2026/12/01 - keep the tab and difficulty selector in sync with the score query
+    board.dataset.rankMode = mode;
+    const streetMode = mode.match(streetRankMode);
+    const street = Boolean(streetMode);
+    const filter = document.getElementById("rank-difficulty-filter");
+    if (filter) {
+      filter.hidden = !street;
+      if (street) document.getElementById("rank-difficulty").value = streetMode[2] ?? "";
+    }
     for (const tab of board.querySelectorAll("[data-rank-mode]")) {
-      tab.setAttribute("aria-pressed", String(tab.dataset.rankMode === mode));
+      // tab.setAttribute("aria-pressed", String(tab.dataset.rankMode === mode));
+      //JT-2026/12/01 - highlight solo or co-op separately from difficulty
+      tab.setAttribute("aria-pressed", String(tab.dataset.rankMode === (streetMode?.[1] ?? mode)));
     }
     // document.getElementById("rank-progress").textContent = mode === "arena" ? "Levels" : "Waves";
     //JT-2026/11/28 - display the scoring unit for each leaderboard
-    const street = isStreetRanking(mode);
+    // const street = isStreetRanking(mode);
     document.getElementById("rank-progress").textContent = street ? "Points" : mode === "arena" ? "Levels" : "Waves";
     table.caption.textContent = "Top 20 by " + (street ? "points" : "clears") + ", then by active play time.";
     status.textContent = "Loading rankings…";
@@ -239,7 +271,10 @@
         // const data = await request(endpoint, { action: "clear", runId: attempt.id, ...attempt.queue[0] });
         //JT-2026/11/28 - send street run scores through the existing retry queue
         const action = isStreetRanking(attempt.mode) ? "score" : "clear";
-        const data = await request(endpoint, { action, runId: attempt.id, ...attempt.queue[0] });
+        // const data = await request(endpoint, { action, runId: attempt.id, ...attempt.queue[0] });
+        //JT-2026/12/01 - bind street scores to the mode used to start the run
+        const mode = action === "score" ? attempt.mode : undefined;
+        const data = await request(endpoint, { action, mode, runId: attempt.id, ...attempt.queue[0] });
         attempt.best = data.personalBest;
         attempt.queue.shift();
       }
@@ -301,6 +336,8 @@
 
   //JT-2026/11/28 - identify the modes ranked by points
   function isStreetRanking(mode) {
-    return mode === "street-run" || mode === "street-run-coop";
+    // return mode === "street-run" || mode === "street-run-coop";
+    //JT-2026/12/01 - use points for every street run difficulty
+    return streetRankMode.test(mode);
   }
 })();

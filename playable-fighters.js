@@ -72,7 +72,9 @@ const FIGHTER_KEY_SLOTS = { J: "punch", K: "kick", L: "haduken", I: "senpu", O: 
 const JUAN_HADUKEN = { row: 7, impact: .29, duration: .72, handHeight: 96 };
 
 //JT-2026/11/27 - share jose's move timing, prayer, and recorded cues across modes
-const FIGHTER_NAMES = { juan: "Juan", ana: "Ana", jose: "Jose", maria: "Maria" };
+// const FIGHTER_NAMES = { juan: "Juan", ana: "Ana", jose: "Jose", maria: "Maria" };
+//JT-2026/12/01 - make elmer available to fighter selection and the leaderboard
+const FIGHTER_NAMES = { juan: "Juan", ana: "Ana", jose: "Jose", maria: "Maria", elmer: "Elmer" };
 const JOSE_FRAME = { width: 360, height: 264, x: 150, y: 241, scale: 1.5 };
 const JOSE_PROFILE = { id: "hero_jose", maxHealth: 100, size: 1.21, body: 25, speed: 263 };
 const JOSE_SKILLS = {
@@ -144,6 +146,42 @@ const MARIA_SKILLS = {
     inspiration: "gondola hazards in arcade stages." },
 };
 const MARIA_EFFECTS = Object.fromEntries(Object.values(MARIA_SKILLS).filter(skill => skill.effect).map(skill => [skill.effect, skill.sound]));
+
+//JT-2026/12/01 - share elmer's timing damage and audio between combat and previews
+const ELMER_FRAME = { width: 360, height: 248, x: 146, y: 241, scale: 1.5 };
+const ELMER_ATLASES = { base: "hero_elmer", fx: "hero_elmer_fx" };
+const ELMER_PROFILE = { id: ELMER_ATLASES.base, maxHealth: 100, size: 1.21, body: 27, speed: 263 };
+const ELMER_GLASS = { file: "alex_jauk-poltergeist-throwing-glass-199836.mp3", offset: .15, duration: .43, volume: .44 };
+const ELMER_SKILLS = {
+  punch: { label: "Helmet Swipe", row: 2, frames: 9, duration: .62, impact: .30, effect: "elmerHelmet",
+    arena: { damage: 16, reach: 94, push: 145, stun: .25 }, survival: { damage: 30, reach: 1.57, charge: 30 },
+    description: "Swings a helmet at close range and builds Special charge on hit.", inspiration: "the protective helmet Elmer wears on delivery runs.",
+    sound: { file: "dragon-studio-heavy-impact-loud-515259.mp3", offset: 0, duration: .45, volume: .35 } },
+  kick: { label: "Parcel Throw", row: 3, frames: 8, duration: .72, impact: .29, thrown: true, effect: "elmerThrow",
+    projectile: { atlas: ELMER_ATLASES.fx, row: 0, frames: 8, handHeight: 94, speed: 655, survivalSpeed: 11.5, survivalRadius: .45, size: 1 },
+    arena: { damage: 23, reach: 0, push: 197, stun: .28 }, survival: { damage: 50, charge: 50 },
+    description: "Throws a spinning parcel that builds Special charge when it connects.", inspiration: "the tightly wrapped parcels carried by couriers.",
+    sound: ELMER_GLASS },
+  haduken: { label: "Parcel Barrage", row: 8, frames: 9, duration: 1.15, impact: .29, followUps: [.49, .69], effect: "elmerBarrage",
+    projectile: { atlas: ELMER_ATLASES.fx, row: 1, volleyColumns: [0, 1, 2], handHeight: 94, speed: 590, survivalSpeed: 10.8, survivalRadius: .58, size: 1 },
+    arena: { damage: 32, reach: 0, push: 40, stun: .22 }, survival: { damage: 39, special: true },
+    description: "Throws three volleys of parcels for one Special Bar.", inspiration: "the rush to deliver a stack of parcels on time.",
+    sound: { ...ELMER_GLASS, duration: .36, volume: .36 } },
+  senpu: { label: "Parcel Clothes Line", row: 9, frames: 9, duration: 1.18, impact: .57, rushStart: .20, effect: "elmerClothesLine",
+    arena: { damage: 84, reach: 137, rushSpeed: 415, push: 270, stun: .37 }, survival: { damage: 93, special: true, reach: 2.52, rushSpeed: 5.6 },
+    description: "Rushes forward on the motorcycle and swings a parcel across the lane for one Special Bar. In Survival the strike hits enemies within reach.", inspiration: "delivery motorcycles and the sweeping clothesline.",
+    sound: { file: "universfield-ground-impact-352053.mp3", offset: .29, duration: .48, volume: .54 } },
+  pray: { label: "Pray (Aura Charge)", row: 7, frames: 9, duration: 2.5, effect: "elmerPray",
+    description: "A rising aura refills Special in Arena. In Survival, the pose plays when Elmer collects a Charge Token.", inspiration: "a quiet moment to regroup between deliveries.",
+    sound: { file: "elmer-pray-charge.wav", offset: 0, duration: 2.5, volume: .64, interruptible: true } },
+  almightyPush: { label: "Oversized Parcel Release", row: 10, frames: 8, bars: 2, duration: 2.58, release: 1.08, impact: 1.64,
+    soundEnd: 2.55, soundAtImpact: true,
+    sound: { file: "dragon-studio-nuclear-explosion-386181.mp3", offset: .035, volume: .51 },
+    arena: { reach: 0, push: 350, stun: .34 }, survival: { special: true },
+    description: "Calls in an L300 and launches an oversized parcel. The blast knocks out opponents on impact. Requires two full Special Bars and empties the meter.", inspiration: "L300 delivery vans and bulky shipments.",
+  },
+};
+const ELMER_EFFECTS = Object.fromEntries(Object.values(ELMER_SKILLS).filter(skill => skill.effect).map(skill => [skill.effect, skill.sound]));
 
 //JT-2026/11/25 - use an explicit page selection before the saved fighter and default to juan
 function selectedFighter() {
@@ -381,4 +419,39 @@ function drawMariaGondolaFall(context, image, x, floor, size, elapsed, move = MA
 //JT-2026/11/28 - keep existing links, browser selections, and scores associated with ana
 function canonicalFighterId(fighter) {
   return fighter === "gloria" ? "ana" : fighter;
+}
+
+//JT-2026/12/01 - keep elmer's aura cycling while the charge button is held
+function elmerSkillPose(slot, elapsed, finishPray = false) {
+  const move = ELMER_SKILLS[slot];
+  if (slot === "pray" && !finishPray) {
+    const step = Math.floor(elapsed * 10);
+    return [move.row, step < 6 ? step : 5 + (step - 6) % 2];
+  }
+  if (slot === "almightyPush") {
+    const frame = [.22, .43, .67, .87, move.release, move.impact, 2.09, move.duration].findIndex(end => elapsed < end);
+    return [move.row, frame < 0 ? move.frames - 1 : frame];
+  }
+  return [move.row, Math.min(move.frames - 1, Math.floor(elapsed / move.duration * move.frames))];
+}
+
+//JT-2026/12/01 - send oversized cargo from the van and draw the blast at the target
+function drawElmerParcelRelease(context, image, from, target, elapsed, move = ELMER_SKILLS.almightyPush) {
+  if (!image?.naturalWidth || elapsed < move.release || elapsed >= move.duration) return;
+  const { width, height, x, y } = MARIA_FX_FRAME;
+  const flying = elapsed < move.impact;
+  const progress = flying ? (elapsed - move.release) / (move.impact - move.release) : (elapsed - move.impact) / (move.duration - move.impact);
+  const col = flying ? Math.min(3, Math.floor(progress * 4)) : Math.min(4, Math.floor(progress * 5));
+  const direction = Math.sign(target.x - from.x) || 1;
+  const startX = from.x + direction * from.scale * 46;
+  const pointX = flying ? startX + (target.x - startX) * progress : target.x;
+  const size = flying ? from.scale + (target.scale - from.scale) * progress : target.scale;
+  const ground = flying ? from.y + (target.y - from.y) * progress : target.y;
+  const lift = flying ? (32 + Math.sin(progress * Math.PI) * 58) * size : 0;
+  context.save();
+  context.translate(pointX, ground - lift);
+  context.scale(direction, 1);
+  context.drawImage(image, col * width, (flying ? 2 : 3) * height, width, height,
+    -x * size, -(flying ? height / 2 : y) * size, width * size, height * size);
+  context.restore();
 }

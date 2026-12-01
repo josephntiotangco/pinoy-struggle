@@ -84,6 +84,13 @@ const mariaPreviews = Object.fromEntries(Object.entries(MARIA_SKILLS).map(([slot
   }];
 }));
 
+//JT-2026/12/01 - preview elmer's combat timing and release the prayer cue at startup
+const elmerPreviewSheets = { base: { id: ELMER_ATLASES.base }, fx: { id: ELMER_ATLASES.fx } };
+const elmerPreviews = Object.fromEntries(Object.entries(ELMER_SKILLS).map(([slot, skill]) => [slot, {
+  ...skill, slot, sheet: "base", impact: slot === "pray" ? 0 : skill.impact,
+  previewDuration: skill.projectile ? 1.85 : skill.duration,
+}]));
+
 //JT-2026/11/24 - connect the selection buttons and prepare art near the preview
 const skillSection = document.getElementById("skills");
 const skillCanvas = document.getElementById("skill-canvas");
@@ -115,6 +122,8 @@ const fighterDescriptions = {
   ana: "Ana works in an office in a well-known central business district. She faces a tough commute every workday while dealing with the everyday challenges of life in the Philippines.",
   jose: "Jose is a company driver and union leader at a beverage company. He stands up for fair benefits for his coworkers while facing the everyday hardships of life in the Philippines.",
   maria: "Maria is a contract sales associate at a well-known department store. Under a no-work, no-pay policy, she faces the daily challenge of making ends meet in the Philippines.",
+  //JT-2026/12/01 - describe elmer's delivery work and round the clock shifts
+  elmer: "Elmer is a delivery rider who handles parcels from e-commerce platforms, takes on-demand parcel bookings, and delivers food from restaurants. He works 24-hour shifts with no weekends or holidays off. Between traffic, pickup queues, and long waits for the next booking, he keeps taking orders to cover his daily expenses and make ends meet in the Philippines.",
 };
 const juanSkillLabels = new Map(skillButtons.map(button => [button, button.firstElementChild.textContent]));
 let previewFighter;
@@ -174,8 +183,11 @@ async function loadSkillPreviewArt() {
     // button.disabled = !skillContext || !sheets[activeSkillPreviews[button.dataset.skill].sheet].image;
     //JT-2026/11/28 - require maria's effects sheet for previews that use it
     const skill = activeSkillPreviews[button.dataset.skill];
-    button.disabled = !skillContext || !sheets[skill.sheet].image ||
-      (sheets === mariaPreviewSheets && Boolean(skill.projectile || skill.dropStart) && !sheets.fx.image);
+    // button.disabled = !skillContext || !sheets[skill.sheet].image ||
+    //   (sheets === mariaPreviewSheets && Boolean(skill.projectile || skill.dropStart) && !sheets.fx.image);
+    //JT-2026/12/01 - wait for the prop or impact atlas before enabling the affected previews
+    const usesEffects = sheets.fx && (skill.projectile || skill.dropStart || skill.release);
+    button.disabled = !skillContext || !sheets[skill.sheet].image || Boolean(usesEffects && !sheets.fx.image);
   }
   const available = skillButtons.find(button => !button.disabled);
   if (!available) {
@@ -289,6 +301,11 @@ function drawSkillPreview(skill, elapsed = Infinity) {
   //JT-2026/11/27 - use maria's shared pose and projectile art in the preview
   if (previewFighter === "maria") {
     drawMariaSkillPreview(skill, elapsed);
+    return;
+  }
+  //JT-2026/12/01 - render elmer's shared moves on the skill preview stage
+  if (previewFighter === "elmer") {
+    drawElmerSkillPreview(skill, elapsed);
     return;
   }
   //JT-2026/11/25 - draw ana's animation from the selected combat atlas
@@ -406,8 +423,11 @@ function setPreviewFighter(fighter, save = false) {
   // activeSkillSheets = gloria ? gloriaPreviewSheets : skillSheets;
   // activeSkillPreviews = gloria ? gloriaPreviews : skillPreviews;
   //JT-2026/11/27 - choose jose's shared preview data and atlas
-  activeSkillSheets = fighter === "jose" ? josePreviewSheets : fighter === "maria" ? mariaPreviewSheets : ana ? anaPreviewSheets : skillSheets;
-  activeSkillPreviews = fighter === "jose" ? josePreviews : fighter === "maria" ? mariaPreviews : ana ? anaPreviews : skillPreviews;
+  // activeSkillSheets = fighter === "jose" ? josePreviewSheets : fighter === "maria" ? mariaPreviewSheets : ana ? anaPreviewSheets : skillSheets;
+  // activeSkillPreviews = fighter === "jose" ? josePreviews : fighter === "maria" ? mariaPreviews : ana ? anaPreviews : skillPreviews;
+  //JT-2026/12/01 - load elmer's preview data when he is selected
+  activeSkillSheets = fighter === "elmer" ? elmerPreviewSheets : fighter === "jose" ? josePreviewSheets : fighter === "maria" ? mariaPreviewSheets : ana ? anaPreviewSheets : skillSheets;
+  activeSkillPreviews = fighter === "elmer" ? elmerPreviews : fighter === "jose" ? josePreviews : fighter === "maria" ? mariaPreviews : ana ? anaPreviews : skillPreviews;
   for (const button of skillButtons) {
     // button.firstElementChild.textContent = gloria ? activeSkillPreviews[button.dataset.skill].label : juanSkillLabels.get(button);
     //JT-2026/11/27 - keep move labels in sync with the active preview
@@ -576,5 +596,43 @@ function drawMariaSkillPreview(skill, elapsed) {
     skillContext.ellipse(landingX, floor + 2, 57, 9, 0, 0, Math.PI * 2);
     skillContext.fill();
     drawMariaGondolaFall(skillContext, effects, landingX, floor, 1.05, rackTime, skill);
+  }
+}
+
+//JT-2026/12/01 - show elmer's projectiles motorcycle rush and oversized parcel detonation
+function drawElmerSkillPreview(skill, elapsed) {
+  const image = elmerPreviewSheets.base.image;
+  const effects = elmerPreviewSheets.fx.image;
+  skillContext.clearRect(0, 0, skillCanvas.width, skillCanvas.height);
+  if (!image) return;
+
+  const active = elapsed < skill.duration;
+  const travel = active && skill.rushStart ? Math.max(0, Math.min(elapsed, skill.impact) - skill.rushStart) : 0;
+  const x = (skill.projectile || skill.release ? 248 : skill.rushStart ? 320 : skillCanvas.width / 2) + travel * 395;
+  const floor = 310;
+  const size = 1.18;
+  const { width, height, x: anchorX, y: anchorY } = ELMER_FRAME;
+  const [row, column] = active ? elmerSkillPose(skill.slot, elapsed, true) : [ELMER_SKILLS.pray.row, 0];
+  skillContext.fillStyle = "#110e0bb3";
+  skillContext.beginPath();
+  skillContext.ellipse(x, floor + 2, 39, 9, 0, 0, Math.PI * 2);
+  skillContext.fill();
+  skillContext.drawImage(image, column * width, row * height, width, height,
+    x - anchorX * size, floor - anchorY * size, width * size, height * size);
+
+  if (skill.projectile && elapsed >= skill.impact && elapsed < skill.previewDuration) {
+    const projectile = skill.projectile;
+    for (const [volley, release] of [skill.impact, ...(skill.followUps ?? [])].entries()) {
+      const flight = elapsed - release;
+      if (flight < 0) break;
+      skillContext.save();
+      skillContext.translate(x + 55 + flight * projectile.speed * .7, floor - projectile.handHeight * size);
+      drawMariaProjectile(skillContext, effects, projectile, flight, size, volley);
+      skillContext.restore();
+    }
+  }
+  if (skill.release) {
+    drawElmerParcelRelease(skillContext, effects, { x, y: floor, scale: 1.08 },
+      { x: skillCanvas.width * .74, y: floor, scale: 1.08 }, elapsed, skill);
   }
 }

@@ -16,25 +16,33 @@
   <!-- JT-2026/11/23 - describe the eighteen stage campaign -->
   <!-- <meta name="description" content="An eighteen-stage arcade fighter set in Metro Manila."> -->
   <!-- JT-2026/11/24 - describe the expanded twenty-stage campaign -->
-  <meta name="description" content="A twenty-stage arcade fighter set in Metro Manila.">
+  <!-- <meta name="description" content="A twenty-stage arcade fighter set in Metro Manila."> -->
+  <!-- JT-2026/12/01 - describe the expanded arena ladder -->
+  <meta name="description" content="A 25-stage arcade fighter with matchups from Tondo to Batasan.">
   <!-- JT-2026/11/19 - show the new game name in the browser tab -->
   <!-- <title>Pinoy Struggle</title> -->
   <!-- JT-2026/11/23 - distinguish arena from the shared mode selection page -->
   <title>Pinoy Struggle Arena</title>
   <!-- JT-2026/11/24 - use the pinoy struggle icon in the browser tab -->
   <link rel="icon" type="image/png" sizes="48x48" href="assets/ps-favicon.png">
-  <link rel="stylesheet" href="styles.css">
+  <!-- <link rel="stylesheet" href="styles.css"> -->
+  <!-- JT-2026/12/01 - load the new backdrop styles -->
+  <link rel="stylesheet" href="styles.css?v=20261201-batasan">
   <link rel="stylesheet" href="mode-select.css">
   <link rel="preload" as="image" href="assets/arcade/tondo_0.jpg">
   <!-- JT-2026/11/24 - load the shared monster cues before arena starts -->
-  <script src="monster-audio.js" defer></script>
+  <!-- <script src="monster-audio.js" defer></script> -->
+  <!-- JT-2026/12/01 - load the five additional monster cues -->
+  <script src="monster-audio.js?v=20261201-batasan" defer></script>
   <!-- JT-2026/11/24 - load the shared almighty push timing before arena starts -->
   <!-- <script src="almighty-push.js" defer></script> -->
   <!-- JT-2026/11/25 - load the shared fighter selection and ana's moves -->
   <!-- <script src="playable-fighters.js" defer></script> -->
   <!-- JT-2026/11/28 - refresh the shared cast and fighter scripts together -->
   <script src="almighty-push.js?v=20261128-gondola" defer></script>
-  <script src="playable-fighters.js?v=20261128-ana" defer></script>
+  <!-- <script src="playable-fighters.js?v=20261128-ana" defer></script> -->
+  <!-- JT-2026/12/01 - load the shared elmer moves before arena -->
+  <script src="playable-fighters.js?v=20261201-elmer" defer></script>
   <!-- JT-2026/11/26 - track arena scores only in the web page -->
   <link rel="stylesheet" href="leaderboard.css">
   <!-- <script src="leaderboard.js" defer></script> -->
@@ -42,7 +50,9 @@
   <script src="leaderboard.js?v=20261201-optional-nickname" defer></script>
   <!-- <script src="game.js" defer></script> -->
   <!-- JT-2026/11/28 - use the arena script that recognizes ana -->
-  <script src="game.js?v=20261128-ana" defer></script>
+  <!-- <script src="game.js?v=20261128-ana" defer></script> -->
+  <!-- JT-2026/12/01 - load the expanded arena roster and elmer's controls -->
+  <script src="game.js?v=20261201-elmer" defer></script>
 </head>
 <body>
   <!-- JT-2026/11/19 - lay out the arcade arena, controls, and opponent ladder -->
@@ -128,7 +138,9 @@
             <!-- JT-2026/11/23 - start the hud at level one of eighteen -->
             <!-- <span class="stage-counter" id="stage-counter">LEVEL 01 / 18</span> -->
             <!-- JT-2026/11/24 - show the twenty-stage total before the first fight -->
-            <span class="stage-counter" id="stage-counter">LEVEL 01 / 20</span>
+            <!-- <span class="stage-counter" id="stage-counter">LEVEL 01 / 20</span> -->
+            <!-- JT-2026/12/01 - show the expanded ladder in the stage counter -->
+            <span class="stage-counter" id="stage-counter">LEVEL 01 / 25</span>
             <span class="seconds" id="seconds" aria-label="Seconds left">60</span>
           </div>
           <div class="fighter-hud enemy-hud">
@@ -191,7 +203,9 @@
         <!-- JT-2026/11/23 - initialize progress for eighteen opponents -->
         <!-- <span id="cleared">0 / 18 CLEARED</span> -->
         <!-- JT-2026/11/24 - initialize progress for twenty opponents -->
-        <span id="cleared">0 / 20 CLEARED</span>
+        <!-- <span id="cleared">0 / 20 CLEARED</span> -->
+        <!-- JT-2026/12/01 - show the total clearance target -->
+        <span id="cleared">0 / 25 CLEARED</span>
       </div>
     </section>
 
@@ -271,10 +285,10 @@
     </section>
 
     <!-- JT-2026/11/22 - show players the latest game changes below the ladder -->
+    <!--
     <section class="game-updates" aria-labelledby="updates-title">
       <h2 id="updates-title">Game Updates</h2>
       <div class="update-entries">
-        <!-- JT-2026/11/28 - summarize the latest fighter and skill changes for arena -->
         <article class="update-entry">
           <h3><time datetime="2026-11-28">November 28, 2026</time></h3>
           <ul>
@@ -283,16 +297,12 @@
             <li>Ana’s <kbd>L</kbd> special is now Rei Gun. The beam fires from her fingertip.</li>
           </ul>
         </article>
-        <!-- JT-2026/11/25 - announce the new selectable fighter in arena -->
         <article class="update-entry">
           <h3><time datetime="2026-11-25">November 25, 2026</time></h3>
           <ul>
-            <!-- <li>Choose Juan or Gloria from Mode Select. Gloria brings Slap, Throw, Basooka, Kick Barrage, and the one-hit K.O. Spirit Bomb.</li> -->
-            <!-- JT-2026/11/28 - keep the original ana announcement focused on her debut -->
             <li>Ana joins Arena with Slap, Throw, Kick Barrage, and the one-hit K.O. Spirit Bomb.</li>
           </ul>
         </article>
-        <!-- JT-2026/11/24 - announce the two challengers and monster attack sounds -->
         <article class="update-entry">
           <h3><time datetime="2026-11-24">November 24, 2026</time></h3>
           <ul>
@@ -301,7 +311,6 @@
             <li>Almighty Push requires two full Special Bars and empties the meter. Press <kbd>O</kbd> or tap Almighty Push to knock out your opponent on the spoken cue.</li>
           </ul>
         </article>
-        <!-- JT-2026/11/23 - announce the hero and opponent updates -->
         <article class="update-entry">
           <h3><time datetime="2026-11-23">November 23, 2026</time></h3>
           <ul>
@@ -330,14 +339,14 @@
           <h3><time datetime="2026-11-19">November 19, 2026</time></h3>
           <ul>
             <li>Snatcher and Kahirapan joined the ladder.</li>
-            <!-- <li>Land punches and kicks to fill up to three Super Bars. Energy Wave and Super Upper Cut each spend one full bar.</li> -->
-            <!-- JT-2026/11/23 - describe the three bar update with the current controls -->
             <li>Juan can store up to three Special Bars. Each special spends one full bar.</li>
             <li>Hold back to block all damage, even when cornered.</li>
           </ul>
         </article>
       </div>
     </section>
+    -->
+    <!-- JT-2026/12/01 - move arena updates to the mode selection page -->
   </main>
 </body>
 </html>

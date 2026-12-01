@@ -148,6 +148,22 @@ button:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
   background-position: center bottom, center center;
 }
 
+/* JT-2026/12/01 - use the new location art behind each arena fight */
+.arena[data-backdrop="mrt_taft"] {
+  background-image: url("assets/arcade/mrt_taft_0.jpg"), url("assets/arcade/tondo_0.jpg");
+  background-position: center bottom, center center;
+}
+
+.arena[data-backdrop="mayon"] {
+  background-image: url("assets/arcade/mayon_0.jpg"), url("assets/arcade/tondo_0.jpg");
+  background-position: center bottom, center center;
+}
+
+.arena[data-backdrop="batasan"] {
+  background-image: url("assets/arcade/batasan_0.jpg"), url("assets/arcade/tondo_0.jpg");
+  background-position: center bottom, center center;
+}
+
 #fight, .arena-shade, .panel-wrap { position: absolute; inset: 0; width: 100%; height: 100%; }
 #fight { display: block; }
 .arena-shade {

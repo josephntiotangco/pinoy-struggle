@@ -7,25 +7,37 @@
   <meta name="theme-color" content="#171917">
   <!-- <meta name="description" content="Play five chapters from Tondo to Balintawak in Pinoy Struggle Street Run, solo or in local co-op."> -->
   <!-- JT-2026/12/01 - include maypajo in the campaign description -->
-  <meta name="description" content="Play eight chapters from Tondo to Maypajo in Pinoy Struggle Street Run, solo or in local co-op.">
+  <!-- <meta name="description" content="Play eight chapters from Tondo to Maypajo in Pinoy Struggle Street Run, solo or in local co-op."> -->
+  <!-- JT-2026/12/01 - include the ninth street run chapter -->
+  <meta name="description" content="Play nine chapters from Tondo to Batasan in Pinoy Struggle Street Run, solo or in local co-op.">
   <title>Street Run · The Long Way Home</title>
   <link rel="icon" type="image/png" sizes="48x48" href="assets/ps-favicon.png">
   <link rel="stylesheet" href="mode-select.css?v=20261128-street-run">
   <!-- <link rel="stylesheet" href="street-run.css"> -->
   <!-- JT-2026/12/01 - load the shared street run layout and gameplay -->
-  <link rel="stylesheet" href="street-run.css?v=20261201-offline-solo">
+  <!-- <link rel="stylesheet" href="street-run.css?v=20261201-offline-solo"> -->
+  <!-- JT-2026/12/01 - style the difficulty picker and run label -->
+  <link rel="stylesheet" href="street-run.css?v=20261201-difficulty">
   <link rel="stylesheet" href="leaderboard.css">
-  <script src="playable-fighters.js?v=20261128-ana" defer></script>
+  <!-- <script src="playable-fighters.js?v=20261128-ana" defer></script> -->
+  <!-- JT-2026/12/01 - load elmer for the street run fighter picker -->
+  <script src="playable-fighters.js?v=20261201-elmer" defer></script>
   <!-- <script src="street-run-stage.js?v=20261130-balintawak" defer></script> -->
   <!-- JT-2026/12/01 - load the campaign manifest with the maypajo route -->
-  <script src="street-run-stage.js?v=20261201-maypajo" defer></script>
+  <!-- <script src="street-run-stage.js?v=20261201-maypajo" defer></script> -->
+  <!-- JT-2026/12/01 - load the expanded campaign and its opening stretch -->
+  <script src="street-run-stage.js?v=20261201-batasan" defer></script>
   <!-- <script src="leaderboard.js?v=20261128-street-scores" defer></script> -->
   <!-- <script src="street-run.js?v=20261130-balintawak" defer></script> -->
   <!-- JT-2026/12/01 - load guest results and the shared solo-compatible game -->
-  <script src="leaderboard.js?v=20261201-optional-nickname" defer></script>
+  <!-- <script src="leaderboard.js?v=20261201-optional-nickname" defer></script> -->
   <!-- <script src="street-run.js?v=20261201-offline-solo" defer></script> -->
   <!-- JT-2026/12/01 - load the maypajo boss chase and debris attacks -->
-  <script src="street-run.js?v=20261201-maypajo" defer></script>
+  <!-- <script src="street-run.js?v=20261201-maypajo" defer></script> -->
+  <!-- JT-2026/12/01 - load the difficulty selection and ranked score handling together -->
+  <script src="leaderboard.js?v=20261201-street-difficulty" defer></script>
+  <!-- JT-2026/12/01 - load the new street run enemy profiles and elmer sprite -->
+  <script src="street-run.js?v=20261201-elmer" defer></script>
 </head>
 <body class="mode-home street-home">
   <main class="mode-shell street-shell">
@@ -61,7 +73,13 @@
           <img id="street-portrait-2" width="48" height="60" alt="">
           <select id="street-fighter-2"></select>
         </label>
+        <!-- JT-2026/12/01 - choose difficulty before starting a solo or co-op run -->
+        <label class="street-picker street-difficulty">
+          <span>Difficulty</span>
+          <select id="street-difficulty" name="difficulty" aria-describedby="street-difficulty-hint"></select>
+        </label>
         <button id="street-start" class="street-button street-primary" type="submit" disabled>Start run</button>
+        <p class="street-difficulty-hint" id="street-difficulty-hint"></p>
       </form>
       <div id="street-hud" class="street-hud" hidden>
         <div class="street-player">
@@ -75,7 +93,9 @@
           <span id="street-weapon-2"></span>
         </div>
         <!-- JT-2026/11/28 - show the total for the current solo or co-op run -->
-        <div class="street-score"><strong>Score</strong> <output id="street-score">0</output></div>
+        <!-- <div class="street-score"><strong>Score</strong> <output id="street-score">0</output></div> -->
+        <!-- JT-2026/12/01 - label the difficulty beside the live score -->
+        <div class="street-score"><strong>Score</strong> <output id="street-score">0</output><small id="street-difficulty-name"></small></div>
         <button id="street-pause" class="street-button" type="button">Pause</button>
       </div>
       <div id="street-boss" class="street-boss" hidden>
@@ -123,7 +143,10 @@
       <p><strong>Player 1</strong> <kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> jump · <kbd>S</kbd> drop through a platform · <kbd>F</kbd> fire</p>
       <p><strong>Player 2</strong> <kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> jump · <kbd>↓</kbd> drop through a platform · <kbd>L</kbd> fire</p>
       <p>Hold fire to throw. <strong>Energy Wave</strong> and <strong>Basooka</strong> give 60 seconds of unlimited shots. <strong>Damage Up</strong> boosts every shot for the chapter.</p>
-      <p>Earn points from K.O.s and the first time you collect each pickup. Your score carries into the next chapter. Co-op partners share one score.</p>
+      <!-- <p>Earn points from K.O.s and the first time you collect each pickup. Your score carries into the next chapter. Co-op partners share one score.</p> -->
+      <!-- JT-2026/12/01 - explain the heal pickup and the scoring exception -->
+      <p>Pick up the red <strong>Heal</strong> kit near the gate to restore up to 35 HP. Each kit is single-use and gives 0 points.</p>
+      <p>Earn points from K.O.s and the first time you collect each weapon or Damage Up pickup. Your score carries into the next chapter. Co-op partners share one score.</p>
     </section>
   </main>
 </body>

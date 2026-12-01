@@ -3,12 +3,17 @@
 //JT-2026/11/30 - share street physics and define the campaign enemies
 const STREET_FLOOR = 426;
 const STREET_BOSS_GATE = 830;
+//JT-2026/12/01 - keep healing and fresh fighters within the same hp limit
+const STREET_PLAYER_MAX_HEALTH = 100;
+const STREET_HEAL_AMOUNT = 35;
 const STREET_MONSTER_FRAME = { width: 504, height: 201, x: 156, y: 192 };
 const STREET_FIGHTERS = {
   juan: { art: "hero_0", frame: { width: 504, height: 234, x: 156, y: 225 }, shot: [2, 2] },
   ana: { art: ANA_ATLASES.base, frame: ANA_FRAME, shot: [3, 2] },
   jose: { art: JOSE_PROFILE.id, frame: JOSE_FRAME, shot: [2, 1] },
   maria: { art: MARIA_ATLASES.base, frame: MARIA_FRAME, shot: [3, 3] },
+  //JT-2026/12/01 - make elmer selectable in street run with his parcel throw pose
+  elmer: { art: ELMER_ATLASES.base, frame: ELMER_FRAME, shot: [3, 3] },
 };
 const STREET_ENEMIES = {
   snatcher: { art: "snatcher_0", health: 42, width: 46, height: 64, scale: .46, speed: 128, reach: 58, windup: .46, damage: 12, strike: 63 },
@@ -38,6 +43,12 @@ const STREET_ENEMIES = {
   politikoBoss: { art: "congressman_0", health: 1320, width: 232, height: 222, scale: 1.65, moves: ["executive-order", "red-tape"], coOpHealth: 420 },
   //JT-2026/12/01 - let the maypajo boss chase fighters across the final arena
   adik: { art: "adik_0", health: 1500, width: 199, height: 216, scale: 1.65, moves: ["corner-ambush", "alley-volley"], coOpHealth: 500 },
+  //JT-2026/12/01 - give the new batasan opponents distinct ranges and a two-pattern boss
+  unruly: { art: "unruly_0", health: 64, width: 53, height: 74, scale: .51, speed: 156, reach: 65, windup: .48, damage: 13, strike: 78 },
+  rushHour: { art: "rush_hour_0", health: 145, width: 138, height: 67, scale: .68, speed: 66, reach: 228, windup: .88, damage: 19, dash: { time: .42, speed: 545 } },
+  calamity: { art: "climate_change_0", health: 155, width: 94, height: 88, scale: .66, speed: 76, reach: 118, windup: .84, damage: 20, strike: 138 },
+  tax: { art: "ph_taxes_0", health: 118, width: 74, height: 83, scale: .54, speed: 48, reach: 278, windup: .87, damage: 14, throwSpeed: 282 },
+  budgetDebt: { art: "ph_budget_0", health: 1640, width: 230, height: 210, scale: 1.60, moves: ["payment-due", "debt-volley"], coOpHealth: 550 },
 };
 const STREET_SHOTS = {
   throw: { name: "Throw", damage: 11, speed: 505, delay: .29, radius: 5, color: "#f8e2b7", cue: "throw" },
@@ -65,6 +76,8 @@ const streetCanvas = streetElement("canvas");
 const streetContext = streetCanvas.getContext("2d");
 const streetView = { width: streetCanvas.width, height: streetCanvas.height };
 const streetSetup = streetElement("setup");
+//JT-2026/12/01 - read the difficulty from the shared web or solo lobby
+const streetDifficulty = streetElement("difficulty");
 // const streetFighters = [streetElement("fighter-1"), streetElement("fighter-2")];
 //JT-2026/12/01 - allow the offline game to provide only one fighter slot
 const streetFighters = [streetElement("fighter-1"), streetElement("fighter-2")].filter(Boolean);
@@ -101,6 +114,15 @@ requestAnimationFrame(streetFrame);
 
 //JT-2026/11/28 - offer all four fighters and load the stage art before enabling play
 function prepareStreetSetup() {
+  //JT-2026/12/01 - show difficulty choices and default the lobby to normal
+  if (streetDifficulty) {
+    for (const [id, rules] of Object.entries(STREET_RUN_DIFFICULTIES)) {
+      streetDifficulty.add(new Option(rules.label, id));
+    }
+    streetDifficulty.value = "normal";
+    streetDifficulty.addEventListener("change", showStreetDifficulty);
+    showStreetDifficulty();
+  }
   streetFighters.forEach((select, index) => {
     for (const [id, name] of Object.entries(FIGHTER_NAMES)) select.add(new Option(name, id));
     select.addEventListener("change", () => showStreetPortrait(index));
@@ -168,8 +190,12 @@ function startStreetRun() {
   const players = streetFighters.slice(0, count).map((choice, index) => ({
     id: choice.value, index, name: FIGHTER_NAMES[choice.value],
   }));
-  streetRun = { players, scored: new Set(), points: 0, checkpointPoints: 0 };
-  const rankMode = count === 2 ? "street-run-coop" : "street-run";
+  // streetRun = { players, scored: new Set(), points: 0, checkpointPoints: 0 };
+  // const rankMode = count === 2 ? "street-run-coop" : "street-run";
+  //JT-2026/12/01 - keep the chosen difficulty fixed for the whole ranked run
+  const rules = STREET_RUN_DIFFICULTIES[streetDifficulty?.value ?? "easy"];
+  streetRun = { players, rules, scored: new Set(), points: 0, checkpointPoints: 0 };
+  const rankMode = (count === 2 ? "street-run-coop" : "street-run") + rules.suffix;
   globalThis.pinoyLeaderboard?.start(rankMode, players[0].id, players[1]?.id);
   // streetElement("rank-link").href = "./index.html#leaderboard-" + rankMode;
   //JT-2026/12/01 - set the leaderboard link when available on the web page
@@ -191,7 +217,11 @@ function startStreetRun() {
 //JT-2026/11/30 - apply the current chapters ledges and boss health
 function makeStreetEnemy({ id, kind, x, platform }, count) {
   const spec = STREET_ENEMIES[kind];
-  const health = spec.health + (count === 2 ? spec.coOpHealth ?? 0 : 0);
+  // const health = spec.health + (count === 2 ? spec.coOpHealth ?? 0 : 0);
+  //JT-2026/12/01 - scale minions and bosses independently for the selected difficulty
+  const baseHealth = spec.health + (count === 2 ? spec.coOpHealth ?? 0 : 0);
+  const factor = spec.moves ? streetRun.rules.bossHealth : streetRun.rules.minionHealth;
+  const health = Math.round(baseHealth * factor);
   const ledge = streetRun.stage.platforms[platform];
   return {
     id, kind, spec, ledge, x, startX: x, y: ledge?.y ?? STREET_FLOOR, direction: 1,
@@ -254,12 +284,16 @@ function showStreetSetup() {
 //JT-2026/11/28 - pause the chapter clock and resume at the same point
 function toggleStreetPause() {
   if (streetRun.phase === "paused") {
-    streetRun.phase = streetRun.gate ? "boss" : "street";
+    // streetRun.phase = streetRun.gate ? "boss" : "street";
+    //JT-2026/12/01 - resume the same encounter after pausing at the gate
+    streetRun.phase = streetRun.resumePhase;
     streetElement("result").hidden = true;
     streetElement("pause").textContent = "Pause";
     streetElement("pause").focus();
   } else if (streetPlaying()) {
     clearStreetInput();
+    //JT-2026/12/01 - distinguish the gate defenders from the boss when pausing
+    streetRun.resumePhase = streetRun.phase;
     streetRun.phase = "paused";
     streetElement("pause").textContent = "Resume";
     showStreetResult("Paused", "Resume to continue the chapter.", "Resume");
@@ -268,7 +302,9 @@ function toggleStreetPause() {
 
 //JT-2026/11/28 - advance the street or boss encounter only while playing
 function streetPlaying() {
-  return streetRun?.phase === "street" || streetRun?.phase === "boss";
+  // return streetRun?.phase === "street" || streetRun?.phase === "boss";
+  //JT-2026/12/01 - advance the gate fight using the normal street controls
+  return streetRun?.phase === "street" || streetRun?.phase === "checkpoint" || streetRun?.phase === "boss";
 }
 
 //JT-2026/11/28 - step gameplay independently from the sound effects
@@ -312,7 +348,10 @@ function updateStreet(dt) {
   });
   refreshStreetHud();
   if (!living.some(player => player.health > 0)) finishStreetRun(false);
-  else if (streetRun.gate && !streetRun.enemies[0].health) finishStreetRun(true);
+  // else if (streetRun.gate && !streetRun.enemies[0].health) finishStreetRun(true);
+  //JT-2026/12/01 - defeat the gate defenders before advancing to the boss
+  else if (streetRun.phase === "checkpoint" && streetRun.enemies.every(enemy => !enemy.health)) beginStreetBoss();
+  else if (streetRun.phase === "boss" && !streetRun.enemies[0].health) finishStreetRun(true);
 }
 
 //JT-2026/11/30 - slow fighters in floodwater and keep elevated movement at full speed
@@ -381,15 +420,28 @@ function updateStreetCamera(players) {
   const next = Math.max(0, leader - streetView.width * .64, trailer - streetView.width + 36);
   streetRun.camera = Math.min(streetRun.camera, next);
   if (leader <= STREET_BOSS_GATE && trailer <= streetView.width - 24) {
-    streetRun.phase = "boss";
+    // streetRun.phase = "boss";
+    // streetRun.gate = true;
+    // streetRun.camera = 0;
+    // streetRun.enemies = [makeStreetEnemy(streetRun.stage.boss, streetRun.players.length)];
+    // streetRun.shots = [];
+    // streetRun.hazards = [];
+    // streetElement("boss").hidden = false;
+    // streetElement("status").textContent = streetRun.stage.challenge;
+    // playStreetCue("impact");
+    //JT-2026/12/01 - bring any skipped gate defenders into the reachable arena
     streetRun.gate = true;
     streetRun.camera = 0;
-    streetRun.enemies = [makeStreetEnemy(streetRun.stage.boss, streetRun.players.length)];
+    const remaining = streetGateDefenders(streetRun.stage, streetRun.rules).filter(enemy => !streetRun.scored.has(enemy.id));
+    if (!remaining.length) {
+      beginStreetBoss();
+      return;
+    }
+    streetRun.phase = "checkpoint";
+    streetRun.enemies = remaining.map((spawn, index) =>
+      makeStreetEnemy({ ...spawn, x: 520 - index * 58 }, streetRun.players.length));
     streetRun.shots = [];
     streetRun.hazards = [];
-    streetElement("boss").hidden = false;
-    streetElement("status").textContent = streetRun.stage.challenge;
-    playStreetCue("impact");
   }
 }
 
@@ -663,7 +715,10 @@ function resolveStreetEnemyAttack(enemy, players, dt) {
     playStreetCue("throw");
   }
   enemy.attack = null;
-  enemy.cooldown = enemy.spec.moves && enemy.health <= enemy.maxHealth / 2 ? .82 : enemy.ledge ? 1.8 : 1.23;
+  // enemy.cooldown = enemy.spec.moves && enemy.health <= enemy.maxHealth / 2 ? .82 : enemy.ledge ? 1.8 : 1.23;
+  //JT-2026/12/01 - shorten recovery on hard while keeping attack warnings readable
+  const recovery = enemy.spec.moves && enemy.health <= enemy.maxHealth / 2 ? .82 : enemy.ledge ? 1.8 : 1.23;
+  enemy.cooldown = recovery * streetRun.rules.recovery;
 }
 
 //JT-2026/11/28 - award points when each timed weapon or damage boost is first collected
@@ -674,11 +729,24 @@ function collectStreetPickups(players, dt) {
       continue;
     }
     if (pickup.wait < 0) continue;
+    // const player = players.find(fighter => fighter.health && Math.abs(fighter.x - pickup.x) < 29 &&
+    //   pickup.y <= fighter.y && pickup.y >= fighter.y - 72 &&
+    //   (!streetRun.scored.has(pickup.id) || fighter.weapon !== pickup.kind || !fighter.powerTime));
+    //JT-2026/12/01 - leave heal pickups available for injured living fighters
     const player = players.find(fighter => fighter.health && Math.abs(fighter.x - pickup.x) < 29 &&
       pickup.y <= fighter.y && pickup.y >= fighter.y - 72 &&
-      (!streetRun.scored.has(pickup.id) || fighter.weapon !== pickup.kind || !fighter.powerTime));
+      (pickup.kind === "heal"
+        ? fighter.health < STREET_PLAYER_MAX_HEALTH
+        : !streetRun.scored.has(pickup.id) || fighter.weapon !== pickup.kind || !fighter.powerTime));
     if (!player) continue;
-    if (pickup.kind === "damage") {
+    // if (pickup.kind === "damage") {
+    //JT-2026/12/01 - restore up to 35 hp once and show the amount recovered
+    if (pickup.kind === "heal") {
+      const restored = Math.min(STREET_HEAL_AMOUNT, STREET_PLAYER_MAX_HEALTH - player.health);
+      player.health += restored;
+      pickup.wait = -1;
+      streetRun.awards.push({ x: pickup.x, y: pickup.y - 19, label: "+" + restored + " HP", life: .75 });
+    } else if (pickup.kind === "damage") {
       player.bonus += 9;
       pickup.wait = -1;
     } else {
@@ -686,7 +754,9 @@ function collectStreetPickups(players, dt) {
       player.powerTime = 60;
       pickup.wait = 23;
     }
-    awardStreetPoints(pickup.id, pickup.x, pickup.y - 19);
+    // awardStreetPoints(pickup.id, pickup.x, pickup.y - 19);
+    //JT-2026/12/01 - keep healing out of the run score and ranked event list
+    if (pickup.kind !== "heal") awardStreetPoints(pickup.id, pickup.x, pickup.y - 19);
     streetSparks(pickup.x, pickup.y, "#b6f2ad", 9);
     playStreetCue("pickup");
   }
@@ -732,7 +802,9 @@ function moveStreetHazards(players, dt) {
 //JT-2026/11/28 - grant a brief window to escape after taking damage
 function hurtStreetPlayer(player, damage) {
   if (!player.health || player.invulnerable > 0) return;
-  player.health = Math.max(0, player.health - damage);
+  // player.health = Math.max(0, player.health - damage);
+  //JT-2026/12/01 - scale incoming hits by the selected difficulty
+  player.health = Math.max(0, player.health - Math.round(damage * streetRun.rules.damage));
   player.invulnerable = .78;
   streetSparks(player.x, player.y - 37, "#ff8657", 9);
 }
@@ -785,7 +857,14 @@ function refreshStreetHud() {
     card.health.value = player.health;
     if (card.weapon.textContent !== weapon) card.weapon.textContent = weapon;
   }
-  if (streetRun.gate) {
+  // if (streetRun.gate) {
+  //JT-2026/12/01 - count gate defenders until the boss health bar is available
+  if (streetRun.phase === "checkpoint") {
+    const remaining = streetRun.enemies.filter(enemy => enemy.health > 0).length;
+    const status = streetElement("status");
+    const text = "Gate defenders remaining · " + remaining;
+    if (status.textContent !== text) status.textContent = text;
+  } else if (streetRun.phase === "boss") {
     const boss = streetRun.enemies[0];
     streetElement("boss-health").max = boss.maxHealth;
     streetElement("boss-health").value = boss.health;
@@ -883,9 +962,14 @@ function drawStreet() {
     ctx.textAlign = "center";
     for (const award of streetRun.awards) {
       ctx.fillStyle = "#251916";
-      ctx.fillRect(award.x - 23, award.y - 13, 46, 17);
-      ctx.fillStyle = "#ffe4a3";
-      ctx.fillText("+" + award.value, award.x, award.y);
+      // ctx.fillRect(award.x - 23, award.y - 13, 46, 17);
+      // ctx.fillStyle = "#ffe4a3";
+      // ctx.fillText("+" + award.value, award.x, award.y);
+      //JT-2026/12/01 - distinguish restored hp from points in the floating feedback
+      const width = award.label ? 70 : 46;
+      ctx.fillRect(award.x - width / 2, award.y - 13, width, 17);
+      ctx.fillStyle = award.label ? "#b6f2ad" : "#ffe4a3";
+      ctx.fillText(award.label ?? "+" + award.value, award.x, award.y);
     }
     ctx.textAlign = "start";
   } else {
@@ -1104,9 +1188,22 @@ function drawStreetEnemy(enemy) {
 //JT-2026/11/28 - show readily identifiable weapon and damage pickups in the lane
 function drawStreetPickup(pickup) {
   const ctx = streetContext;
+  //JT-2026/12/01 - give the heal pickup a red medkit icon
+  const y = Math.round(pickup.y + Math.sin(streetRun.age * 5) * 3);
+  if (pickup.kind === "heal") {
+    ctx.fillStyle = "#9b343f";
+    ctx.fillRect(pickup.x - 14, y - 11, 28, 22);
+    ctx.strokeStyle = "#ffc6ba";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(pickup.x - 14, y - 11, 28, 22);
+    ctx.fillStyle = "#fff4dd";
+    ctx.fillRect(pickup.x - 3, y - 7, 6, 14);
+    ctx.fillRect(pickup.x - 7, y - 3, 14, 6);
+    return;
+  }
   const color = pickup.kind === "damage" ? "#ace88b" : STREET_SHOTS[pickup.kind].color;
   const label = { wave: "W", basooka: "B", damage: "+" }[pickup.kind];
-  const y = Math.round(pickup.y + Math.sin(streetRun.age * 5) * 3);
+  // const y = Math.round(pickup.y + Math.sin(streetRun.age * 5) * 3);
   ctx.fillStyle = "#241f25";
   ctx.fillRect(pickup.x - 13, y - 13, 26, 26);
   ctx.lineWidth = 2;
@@ -1203,7 +1300,9 @@ function enterStreetChapter(chapter) {
   for (const player of players) {
     Object.assign(player, {
       x: stage.length - 134 + player.index * 49,
-      y: STREET_FLOOR, velocity: 0, direction: -1, health: 100, grounded: true,
+      // y: STREET_FLOOR, velocity: 0, direction: -1, health: 100, grounded: true,
+      //JT-2026/12/01 - initialize fighters at the same maximum hp used by heal pickups
+      y: STREET_FLOOR, velocity: 0, direction: -1, health: STREET_PLAYER_MAX_HEALTH, grounded: true,
       platform: null, dropThrough: null, walk: false, invulnerable: 0, fireWait: 0, firePose: 0,
       weapon: "throw", powerTime: 0, bonus: 0,
     });
@@ -1214,6 +1313,9 @@ function enterStreetChapter(chapter) {
   streetElement("touch").hidden = false;
   streetElement("pause").textContent = "Pause";
   streetElement("status").textContent = stage.route;
+  //JT-2026/12/01 - display the selected difficulty throughout the run
+  const difficultyLabel = streetElement("difficulty-name");
+  if (difficultyLabel) difficultyLabel.textContent = streetRun.rules.label;
   window.scrollTo(0, 0);
   refreshStreetHud();
   drawStreet();
@@ -1229,4 +1331,20 @@ function showStreetChapter(chapter) {
   streetElement("boss-name").textContent = stage.boss.name;
   streetElement("boss-health").setAttribute("aria-label", stage.boss.name + " health");
   document.title = "Street Run · " + stage.title;
+}
+
+//JT-2026/12/01 - describe the live difficulty choice in the lobby
+function showStreetDifficulty() {
+  streetElement("difficulty-hint").textContent = STREET_RUN_DIFFICULTIES[streetDifficulty.value].description;
+}
+
+//JT-2026/12/01 - start the boss only after the gate defenders are cleared
+function beginStreetBoss() {
+  streetRun.phase = "boss";
+  streetRun.enemies = [makeStreetEnemy(streetRun.stage.boss, streetRun.players.length)];
+  streetRun.shots = [];
+  streetRun.hazards = [];
+  streetElement("boss").hidden = false;
+  streetElement("status").textContent = streetRun.stage.challenge;
+  playStreetCue("impact");
 }

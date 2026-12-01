@@ -6,11 +6,18 @@ import STREET_RUN from "../street-run-stage.js";
 const COOKIE = "pinoy_struggle_player";
 // const MODES = new Set(["arena", "survival"]);
 //JT-2026/11/28 - give street run solo and co-op separate rankings
-const STREET_MODES = new Set(["street-run", "street-run-coop"]);
-const MODES = new Set(["arena", "survival", ...STREET_MODES]);
+// const STREET_MODES = new Set(["street-run", "street-run-coop"]);
+// const MODES = new Set(["arena", "survival", ...STREET_MODES]);
+//JT-2026/12/01 - map each ranked street run mode to its difficulty rules
+const STREET_MODES = new Map(Object.values(STREET_RUN.difficulties).flatMap(rules =>
+  ["street-run", "street-run-coop"].map(mode => [mode + rules.suffix, rules]))
+);
+const MODES = new Set(["arena", "survival", ...STREET_MODES.keys()]);
 // const FIGHTERS = new Set(["juan", "gloria"]);
 //JT-2026/11/28 - accept all four fighters on ranked runs
-const FIGHTERS = new Set(["juan", "ana", "jose", "maria"]);
+// const FIGHTERS = new Set(["juan", "ana", "jose", "maria"]);
+//JT-2026/12/01 - accept elmer as a ranked solo or co-op fighter
+const FIGHTERS = new Set(["juan", "ana", "jose", "maria", "elmer"]);
 const RUN_ID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/u;
 
 export default {
@@ -129,7 +136,9 @@ async function startRun({ mode, fighter: requestedFighter, partner }, playerKey)
 //JT-2026/11/26 - save a sequential clear and update the best score atomically
 async function saveClear({ runId, cleared, activeMs }, playerKey) {
   if (typeof runId !== "string" || !RUN_ID.test(runId) ||
-      !Number.isInteger(cleared) || cleared < 1 || cleared > 24 ||
+      // !Number.isInteger(cleared) || cleared < 1 || cleared > 24 ||
+      //JT-2026/12/01 - accept clear counts through the expanded survival campaign
+      !Number.isInteger(cleared) || cleared < 1 || cleared > 36 ||
       !Number.isInteger(activeMs) || activeMs < 1 || activeMs > 86400000) {
     return json({ error: "Invalid score." }, 400);
   }
@@ -141,7 +150,9 @@ async function saveClear({ runId, cleared, activeMs }, playerKey) {
         AND created_at >= now() - interval '24 hours'
         -- JT-2026/11/28 - restrict checkpoint saves to the clear-based modes
         AND mode IN ('arena', 'survival')
-        AND $3 <= CASE mode WHEN 'arena' THEN 20 ELSE 24 END
+        -- AND $3 <= CASE mode WHEN 'arena' THEN 20 ELSE 24 END
+        -- JT-2026/12/01 - validate progress against the length of each mode
+        AND $3 <= CASE mode WHEN 'arena' THEN 25 ELSE 36 END
         AND (
           (cleared = $3 - 1 AND active_ms < $4) OR
           (cleared = $3 AND active_ms = $4)
@@ -194,7 +205,9 @@ async function rankings(mode, playerKey) {
 
 //JT-2026/11/28 - bind a street run to the browser profile and selected fighters
 async function startStreetRankRun(mode, fighter, partner, playerKey) {
-  const validPartner = mode === "street-run-coop" ? FIGHTERS.has(partner) : partner === null;
+  // const validPartner = mode === "street-run-coop" ? FIGHTERS.has(partner) : partner === null;
+  //JT-2026/12/01 - enforce the partner requirement on every ranked co-op difficulty
+  const validPartner = mode.startsWith("street-run-coop") ? FIGHTERS.has(partner) : partner === null;
   if (!validPartner) return json({ error: "Invalid Street Run fighter selection." }, 400);
   const runId = randomUUID();
   const rows = await query(`
@@ -214,7 +227,9 @@ async function startStreetRankRun(mode, fighter, partner, playerKey) {
 }
 
 //JT-2026/11/30 - save cumulative scores in chapter order without changing completed checkpoints
-async function saveStreetScore({ runId, events, activeMs }, playerKey) {
+// async function saveStreetScore({ runId, events, activeMs }, playerKey) {
+//JT-2026/12/01 - validate the submitted score against the difficulty selected at the start
+async function saveStreetScore({ runId, events, activeMs, mode = null }, playerKey) {
   const values = STREET_RUN.points;
   if (typeof runId !== "string" || !RUN_ID.test(runId) ||
       !Number.isInteger(activeMs) || activeMs < 1 || activeMs > 86400000 ||
@@ -223,6 +238,8 @@ async function saveStreetScore({ runId, events, activeMs }, playerKey) {
       events.some(id => typeof id !== "string" || !Object.hasOwn(values, id))) {
     return json({ error: "Invalid score." }, 400);
   }
+  if (mode !== null && !STREET_MODES.has(mode)) return json({ error: "Invalid Street Run difficulty." }, 400);
+  const rules = STREET_MODES.get(mode) ?? STREET_RUN.difficulties.easy;
   let points = 0;
   let cleared = 0;
   let chapterIndex = 0;
@@ -234,14 +251,22 @@ async function saveStreetScore({ runId, events, activeMs }, playerKey) {
     previousPoints = index ? points : null;
     chapterIndex = index;
     points += chapterPoints;
-    cleared += Number(events.includes(stage.boss.id));
+    // cleared += Number(events.includes(stage.boss.id));
+    //JT-2026/12/01 - require all gate defenders before accepting a ranked boss clear
+    const bossDefeated = events.includes(stage.boss.id);
+    if (bossDefeated && STREET_RUN.gateDefenders(stage, rules).some(enemy => !events.includes(enemy.id))) {
+      return json({ error: "Defeat the gate defenders before submitting a boss clear." }, 400);
+    }
+    cleared += Number(bossDefeated);
   }
   const rows = await query(`
     WITH finished AS (
       UPDATE leaderboard_runs
       SET points = $3, active_ms = $4, cleared = $5
       WHERE id = $1::uuid AND player_key = $2
-        AND mode IN ('street-run', 'street-run-coop')
+        -- AND mode IN ('street-run', 'street-run-coop')
+        -- JT-2026/12/01 - allow old clients to submit scores to the easy boards only
+        AND (mode = $8::text OR ($8::text IS NULL AND mode IN ('street-run', 'street-run-coop')))
         AND created_at >= now() - interval '24 hours'
         AND (
           (points IS NULL AND $6::integer IS NULL)
@@ -265,7 +290,11 @@ async function saveStreetScore({ runId, events, activeMs }, playerKey) {
     FROM finished
     LEFT JOIN best ON true
     LEFT JOIN leaderboard_bests previous USING (player_key, mode)
-  `, [runId, playerKey, points, activeMs, cleared, previousPoints, chapterIndex]);
+  `, [
+    // runId, playerKey, points, activeMs, cleared, previousPoints, chapterIndex,
+    //JT-2026/12/01 - bind the optional difficulty mode to the same score update
+    runId, playerKey, points, activeMs, cleared, previousPoints, chapterIndex, mode,
+  ]);
   if (!rows.length) return json({ error: "This score is out of order or the run has expired." }, 409);
   const [saved] = rows;
   if (saved.points === null) {

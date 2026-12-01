@@ -40,6 +40,8 @@ const OPPONENTS = [
   // { id: "lubak_sa_daan_0", displayName: "lubak_na_daan", backdrop: "maypajo", maxHealth: 305, size: 1.12, body: 56, speed: 111, reach: 101, power: 9, interval: 1.14, heavy: .25, guard: .11 },
   //JT-2026/11/23 - shorten the level two nameplate to lubak
   { id: "lubak_sa_daan_0", displayName: "lubak", backdrop: "maypajo", maxHealth: 305, size: 1.12, body: 56, speed: 111, reach: 101, power: 9, interval: 1.14, heavy: .25, guard: .11 },
+  //JT-2026/12/01 - introduce walang disiplina at level three in maypajo
+  { id: "unruly_0", displayName: "Walang Disiplina", backdrop: "maypajo", maxHealth: 310, size: 1.14, body: 38, speed: 155, reach: 96, power: 10, interval: 1.07, heavy: .28, guard: .08 },
   { id: "ebike_0", backdrop: "maypajo", maxHealth: 315, size: 1.16, body: 55, speed: 158, reach: 94, power: 10, interval: 1.05, heavy: .23, guard: .10 },
   // { id: "snatcher_0", backdrop: "maypajo", maxHealth: 320, size: 1.16, body: 32, speed: 188, reach: 86, power: 10, interval: .96, heavy: .22, guard: .06 },
   //JT-2026/11/23 - move snatcher's fight to edsa
@@ -48,6 +50,8 @@ const OPPONENTS = [
   { id: "adik_0", maxHealth: 340, size: 1.14, body: 27, speed: 173, reach: 76, power: 10, interval: .89, heavy: .34, guard: .05 },
   //JT-2026/11/22 - put lipunan in tondo and traffic in bgc before politiko
   { id: "lipunan_0", backdrop: "tondo", maxHealth: 345, size: 1.17, body: 46, speed: 145, reach: 97, power: 11, interval: .88, heavy: .33, guard: .12 },
+  //JT-2026/12/01 - put rush hour horror at mrt taft for level nine
+  { id: "rush_hour_0", displayName: "Rush Hour Horror", backdrop: "mrt_taft", maxHealth: 348, size: 1.54, body: 92, edge: 100, speed: 116, reach: 147, power: 12, interval: 1.12, heavy: .36, guard: .07 },
   // { id: "traffic_0", backdrop: "bgc", maxHealth: 350, size: 1.23, body: 69, speed: 135, reach: 118, power: 12, interval: 1.02, heavy: .32, guard: .11 },
   //JT-2026/11/23 - move traffic's fight to edsa
   { id: "traffic_0", backdrop: "edsa", maxHealth: 350, size: 1.23, body: 69, speed: 135, reach: 118, power: 12, interval: 1.02, heavy: .32, guard: .11 },
@@ -85,6 +89,10 @@ const OPPONENTS = [
   { id: "stress_0", backdrop: "bahay", maxHealth: 460, size: 1.13, body: 37, speed: 190, reach: 84, power: 13, interval: .65, heavy: .35, guard: .19 },
   { id: "emotional_damage_0", backdrop: "bahay", maxHealth: 480, size: 1.14, body: 42, speed: 166, reach: 95, power: 14, interval: .68, heavy: .5, guard: .22 },
   { id: "loans_0", backdrop: "bahay", maxHealth: 500, size: 1.25, body: 56, speed: 148, reach: 111, power: 16, interval: .76, heavy: .55, guard: .23 },
+  //JT-2026/12/01 - finish the arena ladder at mayon malacanang and batasan
+  { id: "climate_change_0", displayName: "Calamity", backdrop: "mayon", maxHealth: 530, size: 1.32, body: 67, speed: 138, reach: 122, power: 17, interval: .87, heavy: .58, guard: .20 },
+  { id: "ph_taxes_0", displayName: "Tax", backdrop: "malacaniang", maxHealth: 555, size: 1.30, body: 63, speed: 150, reach: 118, power: 17, interval: .78, heavy: .53, guard: .25 },
+  { id: "ph_budget_0", displayName: "PH Budget Debt", backdrop: "batasan", maxHealth: 600, size: 1.40, body: 73, speed: 140, reach: 132, power: 18, interval: .80, heavy: .60, guard: .26 },
 ];
 //JT-2026/11/22 - label all three campaign arenas
 const ARENA_LOCATIONS = {
@@ -102,6 +110,10 @@ const ARENA_LOCATIONS = {
   //JT-2026/11/24 - label the new market and courthouse backdrops
   balintawak: "BALINTAWAK, QUEZON CITY",
   pfaura: "PADRE FAURA, MANILA",
+  //JT-2026/12/01 - label the three new arena backdrops
+  mrt_taft: "MRT TAFT, PASAY",
+  mayon: "MAYON, ALBAY",
+  batasan: "BATASAN, QUEZON CITY",
 };
 // const HERO = { id: "hero_0", size: 1.21, body: 25, speed: 263 };
 //JT-2026/11/19 - give juan an explicit health maximum for timeout comparisons
@@ -188,8 +200,12 @@ const GAME_AUDIO = {
   ...JOSE_EFFECTS,
   //JT-2026/11/27 - preload maria's strike and ranged sounds
   ...MARIA_EFFECTS,
+  //JT-2026/12/01 - preload elmer's glass impact and charge sounds
+  ...ELMER_EFFECTS,
 };
-const VEHICLE_OPPONENTS = new Set(["kamote_rider_0", "ebike_0", "traffic_0", "mayabang_0"]);
+// const VEHICLE_OPPONENTS = new Set(["kamote_rider_0", "ebike_0", "traffic_0", "mayabang_0"]);
+//JT-2026/12/01 - use the vehicle knockout cue for rush hour horror
+const VEHICLE_OPPONENTS = new Set(["kamote_rider_0", "ebike_0", "traffic_0", "mayabang_0", "rush_hour_0"]);
 //JT-2026/11/25 - lock the selected hero in for the arena run
 // const playingGloria = selectedFighter() === "gloria";
 //JT-2026/11/27 - lock the arena run to one of the four fighters
@@ -197,7 +213,11 @@ const selectedFighterId = selectedFighter();
 const playingAna = selectedFighterId === "ana";
 const playingJose = selectedFighterId === "jose";
 const playingMaria = selectedFighterId === "maria";
-const alternateSkills = playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
+// const alternateSkills = playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
+//JT-2026/12/01 - select elmer's arena moves and unique prayer cue
+const playingElmer = selectedFighterId === "elmer";
+const alternateSkills = playingElmer ? ELMER_SKILLS : playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
+const arenaChargeCue = playingElmer ? ELMER_SKILLS.pray.effect : "auraCharge";
 
 //JT-2026/11/19 - connect the arcade ui and initialize the first matchup
 const byId = id => document.getElementById(id);
@@ -364,7 +384,9 @@ function resetRound() {
   //JT-2026/11/25 - start each arena round with the selected hero
   // game.player = makeFighter(playingGloria ? GLORIA_PROFILE : HERO, view.world * .775, -1);
   //JT-2026/11/27 - spawn jose with his own combat atlas
-  const playerProfile = playingJose ? JOSE_PROFILE : playingAna ? ANA_PROFILE : playingMaria ? MARIA_PROFILE : HERO;
+  // const playerProfile = playingJose ? JOSE_PROFILE : playingAna ? ANA_PROFILE : playingMaria ? MARIA_PROFILE : HERO;
+  //JT-2026/12/01 - spawn elmer with his own sprite sheet and fighter profile
+  const playerProfile = playingElmer ? ELMER_PROFILE : playingJose ? JOSE_PROFILE : playingAna ? ANA_PROFILE : playingMaria ? MARIA_PROFILE : HERO;
   game.player = makeFighter(playerProfile, view.world * .775, -1);
   game.enemy = makeFighter(OPPONENTS[game.level], view.world * .225, 1);
   //JT-2026/11/23 - start each round outside the aura charge pose
@@ -452,7 +474,9 @@ async function loadMatch() {
   //JT-2026/11/25 - preload only the active fighter's four or three atlases
   // const heroIds = playingGloria ? Object.values(GLORIA_ATLASES) : [HERO.id, HERO_ACTIONS.id, ALMIGHTY_PUSH.id];
   //JT-2026/11/27 - prepare the selected fighter before starting the arena
-  const heroIds = playingJose ? [JOSE_PROFILE.id] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : [HERO.id, HERO_ACTIONS.id, ALMIGHTY_PUSH.id];
+  // const heroIds = playingJose ? [JOSE_PROFILE.id] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : [HERO.id, HERO_ACTIONS.id, ALMIGHTY_PUSH.id];
+  //JT-2026/12/01 - decode the parcel and combat art before elmer's fights
+  const heroIds = playingElmer ? Object.values(ELMER_ATLASES) : playingJose ? [JOSE_PROFILE.id] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : [HERO.id, HERO_ACTIONS.id, ALMIGHTY_PUSH.id];
   const ids = [...heroIds, game.enemy.profile.id];
   for (const id of atlases.keys()) {
     if (!ids.includes(id) && id !== next?.id) atlases.delete(id);
@@ -820,7 +844,11 @@ function moveFighter(fighter, target, direction, dt) {
   fighter.stun = Math.max(0, fighter.stun - dt);
   const mobile = canAct(fighter);
   if (!fighter.attack && !fighter.stun) fighter.direction = Math.sign(target.x - fighter.x) || fighter.direction;
-  const speed = mobile ? direction * fighter.profile.speed : 0;
+  // const speed = mobile ? direction * fighter.profile.speed : 0;
+  //JT-2026/12/01 - move elmer along the ground during the motorcycle rush
+  const action = fighter.attack;
+  const rushing = action?.rushSpeed && action.elapsed >= action.rushStart && action.elapsed < action.impact;
+  const speed = rushing ? fighter.direction * action.rushSpeed : mobile ? direction * fighter.profile.speed : 0;
   if (fighter.y || fighter.velocity) {
     fighter.y = Math.max(0, fighter.y + fighter.velocity * dt);
     fighter.velocity = fighter.y ? fighter.velocity - 1320 * dt : 0;
@@ -895,7 +923,9 @@ function hitFrom(attacker, target, dt) {
   //JT-2026/11/19 - start the rise for super upper cut
   // if (action.kind === "superUpperCut") attacker.velocity = 406;
   //JT-2026/11/25 - keep kick barrage grounded
-  if (action.kind === "superUpperCut" && !action.followUps) attacker.velocity = 406;
+  // if (action.kind === "superUpperCut" && !action.followUps) attacker.velocity = 406;
+  //JT-2026/12/01 - keep parcel clothes line grounded through contact
+  if (action.kind === "superUpperCut" && !action.followUps && !action.rushSpeed) attacker.velocity = 406;
 
   const distance = (target.x - attacker.x) * attacker.direction;
   return distance >= 0 && distance <= action.reach && Math.abs(attacker.y - target.y) <= 59 ? action : null;
@@ -1067,6 +1097,13 @@ function paint() {
     const art = atlases.get(MARIA_ATLASES.fx)?.img;
     drawMariaGondolaFall(context, art, enemy.x * view.scale, view.floor, view.scale, player.attack.elapsed);
   }
+  //JT-2026/12/01 - show elmer's parcel crossing the arena before it explodes
+  if (playingElmer && player.attack?.kind === "almightyPush") {
+    const art = atlases.get(ELMER_ATLASES.fx)?.img;
+    const from = { x: player.x * view.scale, y: view.floor, scale: view.scale };
+    const target = { ...from, x: enemy.x * view.scale };
+    drawElmerParcelRelease(context, art, from, target, player.attack.elapsed);
+  }
   for (const effect of game.effects) drawSpark(effect);
   placeNameplates();
 }
@@ -1107,6 +1144,8 @@ function drawFighter(fighter) {
   if (atlasId === JOSE_PROFILE.id) frame = JOSE_FRAME;
   //JT-2026/11/28 - use maria's character grid for each of her poses
   if (atlasId === MARIA_ATLASES.base) frame = MARIA_FRAME;
+  //JT-2026/12/01 - position elmer using the floor anchor in his atlas
+  if (atlasId === ELMER_ATLASES.base) frame = ELMER_FRAME;
   const size = view.scale * fighter.profile.size / frame.scale;
   context.save();
   const x = Math.round(fighter.x * view.scale);
@@ -1175,6 +1214,12 @@ function getPose(fighter) {
     const kind = fighter.attack?.kind;
     const slot = kind ? ARENA_SKILL_SLOTS[kind] ?? kind : "pray";
     return mariaSkillPose(slot, fighter.attack?.elapsed ?? fighter.auraTime);
+  }
+  //JT-2026/12/01 - select elmer's cast or held prayer row
+  if (hero && playingElmer && (fighter.attack || fighter.auraTime > 0)) {
+    const kind = fighter.attack?.kind;
+    const slot = kind ? ARENA_SKILL_SLOTS[kind] ?? kind : "pray";
+    return elmerSkillPose(slot, fighter.attack?.elapsed ?? fighter.auraTime);
   }
   //JT-2026/11/25 - render ana's attack or prayer without changing juan's pose selection
   // if (hero && playingGloria && (fighter.attack || fighter.auraTime > 0)) {
@@ -1391,9 +1436,14 @@ function advanceProjectile(shot, dt) {
 function drawProjectile(shot) {
   //JT-2026/11/28 - route maria's traveling props to her effects atlas
   const projectile = shot.action.projectile;
-  if (projectile?.atlas === MARIA_ATLASES.fx) {
+  // if (projectile?.atlas === MARIA_ATLASES.fx) {
+  //   const image = atlases.get(projectile.atlas)?.img;
+  //   const elevation = projectile.handHeight * MARIA_PROFILE.size / MARIA_FRAME.scale;
+  //JT-2026/12/01 - let elmer's parcels use the shared prop atlas renderer
+  if (projectile?.atlas) {
     const image = atlases.get(projectile.atlas)?.img;
-    const elevation = projectile.handHeight * MARIA_PROFILE.size / MARIA_FRAME.scale;
+    const profile = game.player.profile;
+    const elevation = projectile.handHeight * profile.size / (playingElmer ? ELMER_FRAME.scale : MARIA_FRAME.scale);
     context.save();
     context.translate(shot.x * view.scale, view.floor - (shot.y + elevation) * view.scale);
     context.scale(shot.direction, 1);
@@ -1575,7 +1625,9 @@ function updateAuraCharge(playerMove, dt) {
     player.auraTime = 0;
     return;
   }
-  if (!player.auraTime && dt > 0) playRecordedSound("auraCharge");
+  // if (!player.auraTime && dt > 0) playRecordedSound("auraCharge");
+  //JT-2026/12/01 - play the active fighter's charge sound on prayer startup
+  if (!player.auraTime && dt > 0) playRecordedSound(arenaChargeCue);
   // Allow for floating-point drift when a frame lands exactly on a charge unit.
   const previous = Math.floor(player.auraTime * AURA_CHARGE_RATE + 1e-7);
   player.auraTime += dt;
@@ -1585,7 +1637,9 @@ function updateAuraCharge(playerMove, dt) {
 
 //JT-2026/11/23 - stop the pray cue when the player leaves the charging pose
 function stopPraySound() {
-  const recording = soundRecordings.get("auraCharge");
+  // const recording = soundRecordings.get("auraCharge");
+  //JT-2026/12/01 - stop elmer's charging cue on release or interruption
+  const recording = soundRecordings.get(arenaChargeCue);
   if (!recording) return;
   if (activeSoundNodes.delete(recording.source)) recording.source.stop();
   recording.source = null;
