@@ -32,10 +32,14 @@
   <!-- JT-2026/11/25 - load the shared fighter selection and ana's moves -->
   <!-- <script src="playable-fighters.js" defer></script> -->
   <!-- JT-2026/11/28 - refresh the shared cast and fighter scripts together -->
-  <script src="almighty-push.js?v=20261128-gondola" defer></script>
+  <!-- <script src="almighty-push.js?v=20261128-gondola" defer></script> -->
+  <!-- JT-2026/12/02 - load the latest character poses and combat effects -->
+  <script src="almighty-push.js?v=20261202-work-fighters" defer></script>
   <!-- <script src="playable-fighters.js?v=20261128-ana" defer></script> -->
   <!-- JT-2026/12/01 - load the shared elmer moves before survival -->
-  <script src="playable-fighters.js?v=20261201-elmer" defer></script>
+  <!-- <script src="playable-fighters.js?v=20261201-elmer" defer></script> -->
+  <!-- JT-2026/12/02 - load the latest character poses and combat effects -->
+  <script src="playable-fighters.js?v=20261202-throw-props" defer></script>
   <!-- JT-2026/11/26 - track survival scores only in the web page -->
   <link rel="stylesheet" href="leaderboard.css">
   <!-- <script src="leaderboard.js" defer></script> -->
@@ -45,7 +49,9 @@
   <!-- JT-2026/11/28 - use the survival script that recognizes ana -->
   <!-- <script src="survival.js?v=20261128-ana" defer></script> -->
   <!-- JT-2026/12/01 - load the expanded survival campaign and elmer's move set -->
-  <script src="survival.js?v=20261201-elmer" defer></script>
+  <!-- <script src="survival.js?v=20261201-elmer" defer></script> -->
+  <!-- JT-2026/12/02 - load the latest character poses and combat effects -->
+  <script src="survival.js?v=20261202-work-fighters" defer></script>
 </head>
 <body>
   <!-- JT-2026/11/23 - give the survival game its own arena hud and controls -->
@@ -116,12 +122,22 @@
     <section class="controls" aria-label="Game controls">
       <ul class="key-guide">
         <li><kbd>W A S D</kbd><span>Move</span></li>
-        <li><kbd>J</kbd><span>Punch</span></li>
-        <li><kbd>K</kbd><span>Kick</span></li>
-        <li><kbd>L</kbd><span>Kamehame Haduken</span></li>
-        <li><kbd>I</kbd><span>Konoha Senpu</span></li>
+        <!-- <li><kbd>J</kbd><span>Punch</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>J</kbd><span>Hammer Smash</span></li>
+        <!-- <li><kbd>K</kbd><span>Kick</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>K</kbd><span>Shovel Swipe</span></li>
+        <!-- <li><kbd>L</kbd><span>Kamehame Haduken</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>L</kbd><span>Hallow Blocks Barrage</span></li>
+        <!-- <li><kbd>I</kbd><span>Konoha Senpu</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>I</kbd><span>Hammer Tensho</span></li>
         <!-- JT-2026/11/24 - show the keyboard shortcut and two-bar cast requirement -->
-        <li><kbd>O</kbd><span>Almighty Push · 2 bars to cast</span></li>
+        <!-- <li><kbd>O</kbd><span>Almighty Push · 2 bars to cast</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>O</kbd><span>Buhos (Slab Pour) · 2 bars to cast</span></li>
       </ul>
       <div class="touch-controls">
         <div class="dpad" role="group" aria-label="Movement">
@@ -131,18 +147,30 @@
           <button type="button" class="right" data-input="right" aria-label="Move right">▶</button>
         </div>
         <div class="actions" role="group" aria-label="Combat">
-          <button type="button" data-input="punch">Punch</button>
-          <button type="button" data-input="kick">Kick</button>
-          <button type="button" class="special-action" data-input="haduken">Kamehame<br>Haduken</button>
-          <button type="button" class="special-action" data-input="senpu">Konoha<br>Senpu</button>
+          <!-- <button type="button" data-input="punch">Punch</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-input="punch">Hammer Smash</button>
+          <!-- <button type="button" data-input="kick">Kick</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-input="kick">Shovel Swipe</button>
+          <!-- <button type="button" class="special-action" data-input="haduken">Kamehame<br>Haduken</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" class="special-action" data-input="haduken">Hallow Blocks Barrage</button>
+          <!-- <button type="button" class="special-action" data-input="senpu">Konoha<br>Senpu</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" class="special-action" data-input="senpu">Hammer Tensho</button>
           <!-- JT-2026/11/24 - give touch players the same blast attack -->
-          <button type="button" class="special-action" data-input="almightyPush">Almighty Push</button>
+          <!-- <button type="button" class="special-action" data-input="almightyPush">Almighty Push</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" class="special-action" data-input="almightyPush">Buhos (Slab Pour)</button>
         </div>
       </div>
       <!-- JT-2026/11/23 - explain how to collect charge and use the area attack -->
       <!-- <p class="control-hint">Pick up a cross-shaped <strong>Charge Token</strong> to fill one Special Bar. Konoha Senpu hits every enemy in its ring.</p> -->
       <!-- JT-2026/11/24 - explain the two-bar blast that reaches the whole arena -->
-      <p class="control-hint">Pick up a cross-shaped <strong>Charge Token</strong> to fill one Special Bar. Konoha Senpu hits every enemy in its ring. <strong>Almighty Push</strong> needs two full bars, empties the meter, and knocks out every enemy on the field.</p>
+      <!-- <p class="control-hint">Pick up a cross-shaped <strong>Charge Token</strong> to fill one Special Bar. Konoha Senpu hits every enemy in its ring. <strong>Almighty Push</strong> needs two full bars, empties the meter, and knocks out every enemy on the field.</p> -->
+      <!-- JT-2026/12/02 - explain the replacement default survival knockout -->
+      <p class="control-hint">Pick up a cross-shaped <strong>Charge Token</strong> to fill one Special Bar. <strong>Buhos (Slab Pour)</strong> needs two full bars, empties the meter, and pours cement over each active enemy.</p>
     </section>
 
     <!-- JT-2026/11/23 - show the next monsters and how they attack -->

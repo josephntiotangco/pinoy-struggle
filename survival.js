@@ -317,11 +317,14 @@ const ART = {
   ...Object.fromEntries(Object.values(MARIA_ATLASES).map(id => [id, id + ".png"])),
   //JT-2026/12/01 - register elmer's combat and parcel atlases
   ...Object.fromEntries(Object.values(ELMER_ATLASES).map(id => [id, id + ".png"])),
+  //JT-2026/12/02 - register the two updated character and prop atlases
+  ...Object.fromEntries(Object.values(WORK_FIGHTERS).flatMap(({ profile, fx }) =>
+    [[profile.id, profile.id + ".png"], [fx, fx + ".png"]])),
 };
 const SOUNDS = {
   music: ["freesound_community-video-game-music-loop-27629.mp3", .14, 0],
-  haduken: ["hadouken.mp3", .7, 0],
-  senpu: ["konoha_senpu.mp3", .7, 0],
+  // haduken: ["hadouken.mp3", .7, 0],
+  // senpu: ["konoha_senpu.mp3", .7, 0],
   chargeToken: ["super_saiyan_god.mp3", .66, .1],
   hurt: ["amber2023-ouch-208265.mp3", .67, .17],
   hit: ["freesound_community-ough-47202.mp3", .48, .36],
@@ -334,7 +337,9 @@ const SOUNDS = {
   //JT-2026/11/27 - play jose's recorded attacks during survival
   // ...Object.fromEntries(Object.entries({ ...MONSTER_AUDIO, ...ANA_EFFECTS, ...JOSE_EFFECTS, ...MARIA_EFFECTS }).map(([name, { file, volume, offset, duration }]) => [name, [file, volume, offset, duration]])),
   //JT-2026/12/01 - register elmer's attack and charge cues
-  ...Object.fromEntries(Object.entries({ ...MONSTER_AUDIO, ...ANA_EFFECTS, ...JOSE_EFFECTS, ...MARIA_EFFECTS, ...ELMER_EFFECTS }).map(([name, { file, volume, offset, duration }]) => [name, [file, volume, offset, duration]])),
+  // ...Object.fromEntries(Object.entries({ ...MONSTER_AUDIO, ...ANA_EFFECTS, ...JOSE_EFFECTS, ...MARIA_EFFECTS, ...ELMER_EFFECTS }).map(([name, { file, volume, offset, duration }]) => [name, [file, volume, offset, duration]])),
+  //JT-2026/12/02 - load the new tool and office cues instead of the old ability recordings
+  ...Object.fromEntries(Object.entries({ ...MONSTER_AUDIO, ...WORK_FIGHTER_EFFECTS, ...JOSE_EFFECTS, ...MARIA_EFFECTS, ...ELMER_EFFECTS }).map(([name, { file, volume, offset, duration }]) => [name, [file, volume, offset, duration]])),
 };
 const BAR = 100;
 const MAX_CHARGE = 3 * BAR;
@@ -354,8 +359,14 @@ const playingMaria = selectedFighterId === "maria";
 // const playerSprite = playingJose ? JOSE_PROFILE.id : playingAna ? ANA_ATLASES.base : playingMaria ? MARIA_ATLASES.base : "hero";
 //JT-2026/12/01 - select elmer's moves sprites and pickup charge cue
 const playingElmer = selectedFighterId === "elmer";
-const alternateSkills = playingElmer ? ELMER_SKILLS : playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
-const playerSprite = playingElmer ? ELMER_ATLASES.base : playingJose ? JOSE_PROFILE.id : playingAna ? ANA_ATLASES.base : playingMaria ? MARIA_ATLASES.base : "hero";
+// const alternateSkills = playingElmer ? ELMER_SKILLS : playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
+// const playerSprite = playingElmer ? ELMER_ATLASES.base : playingJose ? JOSE_PROFILE.id : playingAna ? ANA_ATLASES.base : playingMaria ? MARIA_ATLASES.base : "hero";
+//JT-2026/12/02 - pick the updated character and moves for the full survival run
+const activeWorkFighter = WORK_FIGHTERS[selectedFighterId];
+const alternateSkills = activeWorkFighter?.skills ??
+  (playingElmer ? ELMER_SKILLS : playingJose ? JOSE_SKILLS : playingMaria ? MARIA_SKILLS : null);
+const playerSprite = activeWorkFighter?.profile.id ??
+  (playingElmer ? ELMER_ATLASES.base : playingJose ? JOSE_PROFILE.id : playingMaria ? MARIA_ATLASES.base : "hero");
 const survivalChargeCue = playingElmer ? ELMER_SKILLS.pray.effect : "chargeToken";
 const byId = id => document.getElementById(id);
 const ui = {
@@ -402,11 +413,14 @@ if (alternateSkills) {
   ui.health.previousElementSibling.querySelector("strong").textContent = name;
   ui.health.setAttribute("aria-label", name + "'s health");
   const controlHint = document.querySelector(".control-hint");
-  const specials = playingJose ? "Megaphone Blast and Giant Swing send projectiles across the field."
+  // const specials = playingJose ? "Megaphone Blast and Giant Swing send projectiles across the field."
+  //   : playingMaria ? "Merchandise Barrage throws three volleys. Gondola Push rolls through enemies in its lane."
+  //   : playingElmer ? "Parcel Barrage throws three volleys. Parcel Clothes Line rushes forward and hits enemies within reach."
+  //   : "Kick Barrage hits nearby enemies and " + alternateSkills.haduken.label + " hits enemies in a lane.";
+  //JT-2026/12/02 - explain the new projectiles and lane attacks in the controls
+  const specials = activeWorkFighter?.hint ?? (playingJose ? "Megaphone Blast and Giant Swing send projectiles across the field."
     : playingMaria ? "Merchandise Barrage throws three volleys. Gondola Push rolls through enemies in its lane."
-    //JT-2026/12/01 - describe elmer's parcels and motorcycle rush in the controls
-    : playingElmer ? "Parcel Barrage throws three volleys. Parcel Clothes Line rushes forward and hits enemies within reach."
-    : "Kick Barrage hits nearby enemies and " + alternateSkills.haduken.label + " hits enemies in a lane.";
+    : "Parcel Barrage throws three volleys. Parcel Clothes Line rushes forward and hits enemies within reach.");
   if (controlHint) controlHint.textContent = "Pick up Charge Tokens to gain one Special Bar. " + specials + " " +
     alternateSkills.almightyPush.label + " needs two full bars and clears every enemy on the field.";
 }
@@ -1116,6 +1130,13 @@ function render() {
     const targets = attack.dropTargets ?? state.enemies.filter(enemy => enemy.health > 0);
     for (const target of targets) drawElmerParcelRelease(context, art, from, project(target.x, target.z), attack.elapsed);
   }
+  //JT-2026/12/02 - attach the new finisher visuals to all their active targets
+  if (attack?.move.finisher && attack.elapsed >= attack.move.release) {
+    const art = images.get(activeWorkFighter.fx);
+    const from = project(state.player.x, state.player.z);
+    const targets = attack.dropTargets ?? state.enemies.filter(enemy => enemy.health > 0);
+    for (const target of targets) drawWorkFinisher(context, art, from, project(target.x, target.z), attack.elapsed, attack.move);
+  }
   for (const spark of state.sparks) drawSpark(spark);
 }
 
@@ -1247,7 +1268,9 @@ function fighterPose(fighter) {
     //JT-2026/11/25 - render each of ana's attacks from its own atlas
     // if (playingGloria) return gloriaSkillPose(attack.kind, attack.elapsed);
     //JT-2026/11/28 - use ana for the fighter and her moves
-    if (playingAna) return anaSkillPose(attack.kind, attack.elapsed);
+    // if (playingAna) return anaSkillPose(attack.kind, attack.elapsed);
+    //JT-2026/12/02 - render juan and ana from their updated attack rows
+    if (activeWorkFighter) return [sprite, ...workFighterPose(attack.move, attack.elapsed)];
     //JT-2026/11/27 - render jose's attacks from his own sprite sheet
     if (playingJose) return [sprite, ...joseSkillPose(attack.kind, attack.elapsed)];
     //JT-2026/11/28 - render maria's character frames from her base atlas
@@ -1269,7 +1292,12 @@ function fighterPose(fighter) {
     //JT-2026/11/25 - show ana's prayer when she picks up a charge token
     // if (playingGloria) return gloriaSkillPose("pray", progress * .67);
     //JT-2026/11/28 - use ana for the fighter and her moves
-    if (playingAna) return anaSkillPose("pray", progress * .67);
+    // if (playingAna) return anaSkillPose("pray", progress * .67);
+    //JT-2026/12/02 - fit each new prayer sequence into the token pickup
+    if (activeWorkFighter) {
+      const pray = activeWorkFighter.skills.pray;
+      return [sprite, ...workFighterPose(pray, progress * pray.duration, true)];
+    }
     //JT-2026/11/27 - play jose's full prayer sequence during survival token pickup
     if (playingJose) return [sprite, ...joseSkillPose("pray", progress * JOSE_SKILLS.pray.duration, true)];
     //JT-2026/11/27 - play maria's full prayer sequence during survival token pickup
@@ -1294,7 +1322,9 @@ function drawFighter(fighter) {
   //JT-2026/11/25 - align ana's cells while drawing the whole descending blast
   // if (!fighter.profile && playingGloria) frame = name === GLORIA_ATLASES.spirit ? GLORIA_SPIRIT_FRAME : GLORIA_FRAME;
   //JT-2026/11/28 - use ana for the fighter and her moves
-  if (!fighter.profile && playingAna) frame = name === ANA_ATLASES.spirit ? ANA_SPIRIT_FRAME : ANA_FRAME;
+  // if (!fighter.profile && playingAna) frame = name === ANA_ATLASES.spirit ? ANA_SPIRIT_FRAME : ANA_FRAME;
+  //JT-2026/12/02 - anchor the two new fighters at the projected ground position
+  if (!fighter.profile && activeWorkFighter) frame = WORK_FIGHTER_FRAME;
   //JT-2026/11/27 - anchor jose's survival poses to the projected floor
   if (name === JOSE_PROFILE.id) frame = JOSE_FRAME;
   //JT-2026/11/28 - anchor maria's base sprites at their feet
@@ -1670,7 +1700,11 @@ function prepareLevelArt(index) {
   //JT-2026/11/27 - load jose's own sprite pack for survival encounters
   // const heroArt = playingJose ? [playerSprite] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : ["hero", "actions", "almightyPush"];
   //JT-2026/12/01 - preload elmer and his props before each survival level
-  const heroArt = playingElmer ? Object.values(ELMER_ATLASES) : playingJose ? [playerSprite] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : ["hero", "actions", "almightyPush"];
+  // const heroArt = playingElmer ? Object.values(ELMER_ATLASES) : playingJose ? [playerSprite] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : ["hero", "actions", "almightyPush"];
+  //JT-2026/12/02 - load the selected fighter and its props before the wave starts
+  const heroArt = activeWorkFighter ? [playerSprite, activeWorkFighter.fx]
+    : playingElmer ? Object.values(ELMER_ATLASES) : playingJose ? [playerSprite] : playingMaria ? Object.values(MARIA_ATLASES)
+    : ["hero", "actions", "almightyPush"];
   const names = new Set([...heroArt, level.backdrop]);
   level.waves.flat().forEach(kind => names.add(ENEMIES[kind].sprite));
   return Promise.all([...names].map(async name => {

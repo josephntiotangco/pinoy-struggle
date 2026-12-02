@@ -187,15 +187,20 @@ const GAME_AUDIO = {
   vehicleCrash: { file: "rsf_studios-car-crash-swerving-and-crash-592672.mp3", offset: .36, duration: 2.05, volume: .25 },
   fightMusic: { file: "freesound_community-video-game-music-loop-27629.mp3", volume: .14, loop: true },
   //JT-2026/11/23 - assign the supplied sound bites to the specials and pray
-  energyWave: { file: "hadouken.mp3", offset: 0, duration: .84, volume: .7 },
-  superUpperCut: { file: "konoha_senpu.mp3", offset: 0, duration: 1.64, volume: .7 },
+  // energyWave: { file: "hadouken.mp3", offset: 0, duration: .84, volume: .7 },
+  // superUpperCut: { file: "konoha_senpu.mp3", offset: 0, duration: 1.64, volume: .7 },
+  //JT-2026/12/02 - replace the previous juan ability cues in the arena audio bank
+  energyWave: WORK_FIGHTERS.juan.skills.haduken.sound,
+  superUpperCut: WORK_FIGHTERS.juan.skills.senpu.sound,
   auraCharge: { file: "super_saiyan_god.mp3", offset: .1, duration: 3.75, volume: .8, interruptible: true },
   //JT-2026/11/24 - preload the shared monster attack clips with the arena effects
   ...MONSTER_AUDIO,
   //JT-2026/11/25 - preload ana's timed combat effects
   // ...GLORIA_EFFECTS,
   //JT-2026/11/28 - use ana for the fighter and her moves
-  ...ANA_EFFECTS,
+  // ...ANA_EFFECTS,
+  //JT-2026/12/02 - load both updated fighters' prop and strike recordings
+  ...WORK_FIGHTER_EFFECTS,
   //JT-2026/11/27 - preload jose's strike and ranged sounds
   ...JOSE_EFFECTS,
   //JT-2026/11/27 - preload maria's strike and ranged sounds
@@ -216,7 +221,11 @@ const playingMaria = selectedFighterId === "maria";
 // const alternateSkills = playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
 //JT-2026/12/01 - select elmer's arena moves and unique prayer cue
 const playingElmer = selectedFighterId === "elmer";
-const alternateSkills = playingElmer ? ELMER_SKILLS : playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
+// const alternateSkills = playingElmer ? ELMER_SKILLS : playingJose ? JOSE_SKILLS : playingAna ? ANA_SKILLS : playingMaria ? MARIA_SKILLS : null;
+//JT-2026/12/02 - select the new juan and ana kits through the existing arena inputs
+const activeWorkFighter = WORK_FIGHTERS[selectedFighterId];
+const alternateSkills = activeWorkFighter?.skills ??
+  (playingElmer ? ELMER_SKILLS : playingJose ? JOSE_SKILLS : playingMaria ? MARIA_SKILLS : null);
 const arenaChargeCue = playingElmer ? ELMER_SKILLS.pray.effect : "auraCharge";
 
 //JT-2026/11/19 - connect the arcade ui and initialize the first matchup
@@ -386,7 +395,10 @@ function resetRound() {
   //JT-2026/11/27 - spawn jose with his own combat atlas
   // const playerProfile = playingJose ? JOSE_PROFILE : playingAna ? ANA_PROFILE : playingMaria ? MARIA_PROFILE : HERO;
   //JT-2026/12/01 - spawn elmer with his own sprite sheet and fighter profile
-  const playerProfile = playingElmer ? ELMER_PROFILE : playingJose ? JOSE_PROFILE : playingAna ? ANA_PROFILE : playingMaria ? MARIA_PROFILE : HERO;
+  // const playerProfile = playingElmer ? ELMER_PROFILE : playingJose ? JOSE_PROFILE : playingAna ? ANA_PROFILE : playingMaria ? MARIA_PROFILE : HERO;
+  //JT-2026/12/02 - spawn juan and ana with their new atlases
+  const playerProfile = activeWorkFighter?.profile ??
+    (playingElmer ? ELMER_PROFILE : playingJose ? JOSE_PROFILE : playingMaria ? MARIA_PROFILE : HERO);
   game.player = makeFighter(playerProfile, view.world * .775, -1);
   game.enemy = makeFighter(OPPONENTS[game.level], view.world * .225, 1);
   //JT-2026/11/23 - start each round outside the aura charge pose
@@ -476,7 +488,11 @@ async function loadMatch() {
   //JT-2026/11/27 - prepare the selected fighter before starting the arena
   // const heroIds = playingJose ? [JOSE_PROFILE.id] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : [HERO.id, HERO_ACTIONS.id, ALMIGHTY_PUSH.id];
   //JT-2026/12/01 - decode the parcel and combat art before elmer's fights
-  const heroIds = playingElmer ? Object.values(ELMER_ATLASES) : playingJose ? [JOSE_PROFILE.id] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : [HERO.id, HERO_ACTIONS.id, ALMIGHTY_PUSH.id];
+  // const heroIds = playingElmer ? Object.values(ELMER_ATLASES) : playingJose ? [JOSE_PROFILE.id] : playingAna ? Object.values(ANA_ATLASES) : playingMaria ? Object.values(MARIA_ATLASES) : [HERO.id, HERO_ACTIONS.id, ALMIGHTY_PUSH.id];
+  //JT-2026/12/02 - decode the new character and prop atlases before each match
+  const heroIds = activeWorkFighter ? [activeWorkFighter.profile.id, activeWorkFighter.fx]
+    : playingElmer ? Object.values(ELMER_ATLASES) : playingJose ? [JOSE_PROFILE.id] : playingMaria ? Object.values(MARIA_ATLASES)
+    : [HERO.id, HERO_ACTIONS.id, ALMIGHTY_PUSH.id];
   const ids = [...heroIds, game.enemy.profile.id];
   for (const id of atlases.keys()) {
     if (!ids.includes(id) && id !== next?.id) atlases.delete(id);
@@ -1104,6 +1120,13 @@ function paint() {
     const target = { ...from, x: enemy.x * view.scale };
     drawElmerParcelRelease(context, art, from, target, player.attack.elapsed);
   }
+  //JT-2026/12/02 - draw the cement pour or office equipment around the opponent
+  if (player.attack?.finisher) {
+    const art = atlases.get(activeWorkFighter.fx)?.img;
+    const from = { x: player.x * view.scale, y: view.floor, scale: view.scale };
+    const target = { x: enemy.x * view.scale, y: view.floor - enemy.y * view.scale, scale: view.scale };
+    drawWorkFinisher(context, art, from, target, player.attack.elapsed, player.attack);
+  }
   for (const effect of game.effects) drawSpark(effect);
   placeNameplates();
 }
@@ -1146,6 +1169,8 @@ function drawFighter(fighter) {
   if (atlasId === MARIA_ATLASES.base) frame = MARIA_FRAME;
   //JT-2026/12/01 - position elmer using the floor anchor in his atlas
   if (atlasId === ELMER_ATLASES.base) frame = ELMER_FRAME;
+  //JT-2026/12/02 - use the new grounded character frame for juan and ana
+  if (fighter === game.player && activeWorkFighter) frame = WORK_FIGHTER_FRAME;
   const size = view.scale * fighter.profile.size / frame.scale;
   context.save();
   const x = Math.round(fighter.x * view.scale);
@@ -1203,6 +1228,12 @@ function getPose(fighter) {
   const hero = fighter === game.player;
   if (fighter.down) return [POSE.down, Math.min(3, Math.floor(fighter.down * 6))];
   if (fighter.stun && !fighter.guard) return [POSE.hurt, Math.min(2, Math.floor((.35 - fighter.stun) * 11))];
+  //JT-2026/12/02 - choose the new attack or prayer animation before the legacy pose branches
+  if (hero && activeWorkFighter && (fighter.attack || fighter.auraTime > 0)) {
+    const kind = fighter.attack?.kind;
+    const slot = kind ? ARENA_SKILL_SLOTS[kind] ?? kind : "pray";
+    return workFighterPose(activeWorkFighter.skills[slot], fighter.attack?.elapsed ?? fighter.auraTime);
+  }
   //JT-2026/11/27 - select jose's newspaper, megaphone, and ultimate frames
   if (hero && playingJose && (fighter.attack || fighter.auraTime > 0)) {
     const kind = fighter.attack?.kind;
@@ -1404,8 +1435,12 @@ function advanceProjectile(dt) {
   shot.remaining -= dt;
   shot.x += shot.direction * FIREBALL.speed * dt;
   const enemy = game.enemy;
+  // const hitsEnemy = enemy.health > 0 && Math.abs(enemy.x - shot.x) <= enemy.profile.body + FIREBALL.radius
+  //   && Math.abs(enemy.y - shot.y) <= FIREBALL.elevation - 10;
+  //JT-2026/12/02 - let an opponent jump over ana's ground level cabinet
+  const verticalReach = shot.action.projectile?.grounded ? 46 : FIREBALL.elevation - 10;
   const hitsEnemy = enemy.health > 0 && Math.abs(enemy.x - shot.x) <= enemy.profile.body + FIREBALL.radius
-    && Math.abs(enemy.y - shot.y) <= FIREBALL.elevation - 10;
+    && Math.abs(enemy.y - shot.y) <= verticalReach;
   if (hitsEnemy) {
     const source = { x: enemy.x - shot.direction * FIREBALL.radius, y: shot.y, direction: shot.direction };
     applyHit(enemy, source, shot.action, ui.enemyHealth);

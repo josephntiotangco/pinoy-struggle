@@ -133,6 +133,7 @@ Score comes from knockouts and the first time you collect each weapon or Damage 
 | Super Upper Cut | `I` |
 -->
 <!-- JT-2026/11/23 - document the renamed specials and pray keyboard controls -->
+<!--
 | Action | Keyboard |
 | --- | --- |
 | Move left or right | `←` / `→` or `A` / `D` |
@@ -143,6 +144,20 @@ Score comes from knockouts and the first time you collect each weapon or Damage 
 | Kamehame Haduken | `L` |
 | Konoha Senpu | `I` |
 | Almighty Push | `O` |
+| Pray (Aura Charge) | Hold `U` |
+| Pause or resume | `Esc` |
+-->
+<!-- JT-2026/12/02 - list juan's construction moves in the arena controls -->
+| Action | Keyboard |
+| --- | --- |
+| Move left or right | `←` / `→` or `A` / `D` |
+| Jump | `↑` or `W` |
+| Guard | Hold the direction away from your opponent |
+| Hammer Smash | `J` |
+| Shovel Swipe | `K` |
+| Hallow Blocks Barrage | `L` |
+| Hammer Tensho | `I` |
+| Buhos (Slab Pour) | `O` |
 | Pray (Aura Charge) | Hold `U` |
 | Pause or resume | `Esc` |
 
@@ -185,10 +200,14 @@ Hold **`U`** or the **Pray** touch button while standing still on the ground to 
 
 <!-- While on the ground, use **Energy Wave (`L`, 35 damage)** or **Super Upper Cut (`I`, 45 damage)** with at least one full bar. Each cast spends **one full bar** and keeps the remaining charge for your next cast. -->
 <!-- JT-2026/11/23 - list the renamed specials with their damage and cost -->
-While on the ground, use **Kamehame Haduken (`L`, 100 damage)** or **Konoha Senpu (`I`, 60 damage)** with at least one full bar. Each cast spends **one full bar** and keeps the remaining charge for your next cast.
+<!-- While on the ground, use **Kamehame Haduken (`L`, 100 damage)** or **Konoha Senpu (`I`, 60 damage)** with at least one full bar. Each cast spends **one full bar** and keeps the remaining charge for your next cast. -->
+<!-- JT-2026/12/02 - explain juan's new tool attacks and special costs -->
+**Hammer Smash (`J`)** hits nearby enemies. **Shovel Swipe (`K`)** reaches farther. **Hallow Blocks Barrage (`L`)** throws three volleys and **Hammer Tensho (`I`)** sends a broad crescent down the lane. Either special spends one full bar.
 
 <!-- JT-2026/11/24 - explain the two-bar arena knockout and its spoken cue -->
-Fill at least two Special Bars, then press **`O`** or tap **Almighty Push**. The cast empties the meter and knocks out your opponent anywhere in the arena as Juan says “Push!”
+<!-- Fill at least two Special Bars, then press **`O`** or tap **Almighty Push**. The cast empties the meter and knocks out your opponent anywhere in the arena as Juan says “Push!” -->
+<!-- JT-2026/12/02 - document the concrete pour knockout -->
+Fill at least two Special Bars, then press **`O`** or tap **Buhos (Slab Pour)**. Juan calls in a mixer and pours cement over the opponent in Arena or all active enemies in Survival. The one-hit K.O. empties the meter.
 
 <!-- JT-2026/11/25 - list ana's controls and the cost of each special -->
 <!-- ## Gloria’s moves -->
@@ -201,6 +220,7 @@ Choose **Ana** on the Mode Select page before entering Arena or Survival. Her sk
 
 <!-- | `L` | Basooka | Fires a beam straight ahead for one Special Bar | -->
 <!-- JT-2026/11/27 - document ana's fingertip beam on the l key -->
+<!--
 | Key | Move | Effect |
 | --- | --- | --- |
 | `J` | Slap | Close-range strike that builds Special on hit |
@@ -208,10 +228,21 @@ Choose **Ana** on the Mode Select page before entering Arena or Survival. Her sk
 | `L` | Rei Gun | Fires a beam from Ana’s fingertip for one Special Bar |
 | `I` | Kick Barrage | Lands three rapid kicks for one Special Bar |
 | `O` | Spirit Bomb | Requires two full Special Bars and empties the meter for a one-hit knockout |
+-->
+<!-- JT-2026/12/02 - list ana's current office moves in one table -->
+| Key | Move | Effect |
+| --- | --- | --- |
+| `J` | Slap | Close-range strike that builds Special on hit |
+| `K` | Rim Throw | Throws a ream of printer paper and builds Special on hit |
+| `L` | Computer Throw | Throws a desktop computer set for one Special Bar |
+| `I` | Cabinet Push | Shoves a filing cabinet down the lane for one Special Bar |
+| `O` | Walk Out | Throws office equipment at active enemies for a one-hit knockout |
 
 <!-- Spirit Bomb takes 2.7 seconds to charge overhead before Gloria calls out and releases it downward. It protects her through landing and knocks out the Arena opponent from anywhere or clears all active enemies in Survival. Hold `U` to Pray in Arena or collect Charge Tokens to build Special in Survival. -->
 <!-- JT-2026/11/28 - use ana as the fighter name -->
-Spirit Bomb takes 2.7 seconds to charge overhead before Ana calls out and releases it downward. It protects her through landing and knocks out the Arena opponent from anywhere or clears all active enemies in Survival. Hold `U` to Pray in Arena or collect Charge Tokens to build Special in Survival.
+<!-- Spirit Bomb takes 2.7 seconds to charge overhead before Ana calls out and releases it downward. It protects her through landing and knocks out the Arena opponent from anywhere or clears all active enemies in Survival. Hold `U` to Pray in Arena or collect Charge Tokens to build Special in Survival. -->
+<!-- JT-2026/12/02 - explain the office equipment finisher and prayer -->
+**Walk Out** requires two full Special Bars and empties the meter. It protects Ana during the cast and knocks out the Arena opponent or all active Survival enemies when the equipment lands. Hold `U` to Pray in Arena or collect Charge Tokens to build Special in Survival.
 
 ## Opponent ladder
 
@@ -386,12 +417,18 @@ Below the opponent ladder, **Arena Previews** shows each backdrop and the levels
 <!-- JT-2026/11/23 - explain the controls and progression in survival -->
 ## Survival controls
 
-Use `W A S D` or the arrow keys to move around the arena. Press `J` to punch, `K` to kick, `L` for Kamehame Haduken, `I` for the Konoha Senpu area attack, and `Esc` to pause. On a phone, use the touch controls.
+<!-- Use `W A S D` or the arrow keys to move around the arena. Press `J` to punch, `K` to kick, `L` for Kamehame Haduken, `I` for the Konoha Senpu area attack, and `Esc` to pause. On a phone, use the touch controls. -->
+<!-- JT-2026/12/02 - use fighter neutral control instructions -->
+Use `W A S D` or the arrow keys to move around the arena. Press `J` and `K` for normal attacks, `L` and `I` for specials, or `Esc` to pause. The controls show the names of the selected fighter’s moves.
 
-Pick up cross-shaped **Charge Tokens** to fill one Special Bar each. Land punches and kicks to earn more charge. Juan starts each new arena at full health and keeps his Special charge.
+<!-- Pick up cross-shaped **Charge Tokens** to fill one Special Bar each. Land punches and kicks to earn more charge. Juan starts each new arena at full health and keeps his Special charge. -->
+<!-- JT-2026/12/02 - describe charge for melee and normal projectiles -->
+Pick up cross-shaped **Charge Tokens** to fill one Special Bar each. Land normal attacks to earn more charge. Your fighter starts each new arena at full health and keeps their Special charge.
 
 <!-- JT-2026/11/24 - explain when the survival blast knocks out enemies across the arena -->
-With at least two full Special Bars, press **`O`** or tap **Almighty Push**. The cast empties the meter and knocks out every enemy already on the field as Juan says “Push!”
+<!-- With at least two full Special Bars, press **`O`** or tap **Almighty Push**. The cast empties the meter and knocks out every enemy already on the field as Juan says “Push!” -->
+<!-- JT-2026/12/02 - explain that ultimates still clear active survival enemies -->
+With at least two full Special Bars, press **`O`** or tap the fighter’s ultimate. **Buhos** pours cement and **Walk Out** sends office equipment at every enemy already on the field. Each cast empties the meter.
 
 <!-- Defeat **Boss Mo** to unlock EDSA, **Mayabang** to unlock Bahay, and **Loans** to unlock G. Araneta. At G. Araneta, fight Lubak and Traffic before taking on **Baha** in the final wave. -->
 <!-- JT-2026/11/24 - explain how to reach balintawak and face its boss -->

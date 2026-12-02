@@ -127,7 +127,12 @@ function advanceAlmightyPush(attack, dt) {
   if (cast.soundAtImpact) {
     const previous = attack.elapsed;
     attack.elapsed += dt;
-    if (attack.audioEnabled && previous < cast.impact && attack.elapsed >= cast.impact) resumeAlmightyPushVoice(attack);
+    // if (attack.audioEnabled && previous < cast.impact && attack.elapsed >= cast.impact) resumeAlmightyPushVoice(attack);
+    //JT-2026/12/02 - stop mixer or office windup audio before the impact cue
+    if (attack.audioEnabled && previous < cast.impact && attack.elapsed >= cast.impact) {
+      pauseAlmightyPushVoice(attack, true);
+      resumeAlmightyPushVoice(attack);
+    }
     if (attack.voice && attack.elapsed >= cast.soundEnd) pauseAlmightyPushVoice(attack, true);
     return;
   }

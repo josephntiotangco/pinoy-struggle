@@ -39,10 +39,14 @@
   <!-- JT-2026/11/25 - load the shared fighter selection and ana's moves -->
   <!-- <script src="playable-fighters.js" defer></script> -->
   <!-- JT-2026/11/28 - refresh the shared cast and fighter scripts together -->
-  <script src="almighty-push.js?v=20261128-gondola" defer></script>
+  <!-- <script src="almighty-push.js?v=20261128-gondola" defer></script> -->
+  <!-- JT-2026/12/02 - load the latest character poses and combat effects -->
+  <script src="almighty-push.js?v=20261202-work-fighters" defer></script>
   <!-- <script src="playable-fighters.js?v=20261128-ana" defer></script> -->
   <!-- JT-2026/12/01 - load the shared elmer moves before arena -->
-  <script src="playable-fighters.js?v=20261201-elmer" defer></script>
+  <!-- <script src="playable-fighters.js?v=20261201-elmer" defer></script> -->
+  <!-- JT-2026/12/02 - load the latest character poses and combat effects -->
+  <script src="playable-fighters.js?v=20261202-throw-props" defer></script>
   <!-- JT-2026/11/26 - track arena scores only in the web page -->
   <link rel="stylesheet" href="leaderboard.css">
   <!-- <script src="leaderboard.js" defer></script> -->
@@ -52,7 +56,9 @@
   <!-- JT-2026/11/28 - use the arena script that recognizes ana -->
   <!-- <script src="game.js?v=20261128-ana" defer></script> -->
   <!-- JT-2026/12/01 - load the expanded arena roster and elmer's controls -->
-  <script src="game.js?v=20261201-elmer" defer></script>
+  <!-- <script src="game.js?v=20261201-elmer" defer></script> -->
+  <!-- JT-2026/12/02 - load the latest character poses and combat effects -->
+  <script src="game.js?v=20261202-work-fighters" defer></script>
 </head>
 <body>
   <!-- JT-2026/11/19 - lay out the arcade arena, controls, and opponent ladder -->
@@ -219,8 +225,12 @@
         <!-- JT-2026/11/19 - tell keyboard players to hold back for guard -->
         <li><kbd>←</kbd><kbd>→</kbd><span>Move · hold back to guard</span></li>
         <li><kbd>↑</kbd><span>Jump</span></li>
-        <li><kbd>J</kbd><span>Punch</span></li>
-        <li><kbd>K</kbd><span>Kick</span></li>
+        <!-- <li><kbd>J</kbd><span>Punch</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>J</kbd><span>Hammer Smash</span></li>
+        <!-- <li><kbd>K</kbd><span>Kick</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>K</kbd><span>Shovel Swipe</span></li>
         <!-- JT-2026/11/19 - list the special attack keys -->
         <!-- <li><kbd>L</kbd><span>Hadouken</span></li> -->
         <!-- <li><kbd>I</kbd><span>Shoryuken</span></li> -->
@@ -228,10 +238,16 @@
         <!-- <li><kbd>L</kbd><span>Energy Wave</span></li> -->
         <!-- <li><kbd>I</kbd><span>Super Upper Cut</span></li> -->
         <!-- JT-2026/11/23 - name the specials kamehame haduken and konoha senpu -->
-        <li><kbd>L</kbd><span>Kamehame Haduken</span></li>
-        <li><kbd>I</kbd><span>Konoha Senpu</span></li>
+        <!-- <li><kbd>L</kbd><span>Kamehame Haduken</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>L</kbd><span>Hallow Blocks Barrage</span></li>
+        <!-- <li><kbd>I</kbd><span>Konoha Senpu</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>I</kbd><span>Hammer Tensho</span></li>
         <!-- JT-2026/11/24 - show the keyboard shortcut and two-bar cast requirement -->
-        <li><kbd>O</kbd><span>Almighty Push · 2 bars to cast</span></li>
+        <!-- <li><kbd>O</kbd><span>Almighty Push · 2 bars to cast</span></li> -->
+        <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+        <li><kbd>O</kbd><span>Buhos (Slab Pour) · 2 bars to cast</span></li>
         <!-- JT-2026/11/23 - label the keyboard charge action as pray -->
         <li><kbd>U</kbd><span>Pray (Aura Charge)</span></li>
       </ul>
@@ -247,18 +263,28 @@
         <div class="touch-group">
           <!-- <button type="button" data-input="guard">Guard</button> -->
           <!-- JT-2026/11/19 - put both specials on the touch attack pad -->
-          <button type="button" data-input="light">Punch</button>
-          <button type="button" data-input="heavy">Kick</button>
+          <!-- <button type="button" data-input="light">Punch</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-input="light">Hammer Smash</button>
+          <!-- <button type="button" data-input="heavy">Kick</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-input="heavy">Shovel Swipe</button>
           <!-- <button type="button" data-input="hadouken">Hadouken</button> -->
           <!-- <button type="button" data-input="shoryuken">Shoryuken</button> -->
           <!-- JT-2026/11/19 - use the new special names on the touch attack pad -->
           <!-- <button type="button" data-input="energyWave">Energy Wave</button> -->
           <!-- <button type="button" data-input="superUpperCut">Super Upper Cut</button> -->
           <!-- JT-2026/11/23 - fit the renamed specials on the touch buttons -->
-          <button type="button" data-input="energyWave">Kamehame<br>Haduken</button>
-          <button type="button" data-input="superUpperCut">Konoha<br>Senpu</button>
+          <!-- <button type="button" data-input="energyWave">Kamehame<br>Haduken</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-input="energyWave">Hallow Blocks Barrage</button>
+          <!-- <button type="button" data-input="superUpperCut">Konoha<br>Senpu</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-input="superUpperCut">Hammer Tensho</button>
           <!-- JT-2026/11/24 - let touch players cast almighty push -->
-          <button type="button" data-input="almightyPush">Almighty Push</button>
+          <!-- <button type="button" data-input="almightyPush">Almighty Push</button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-input="almightyPush">Buhos (Slab Pour)</button>
         </div>
         <!-- JT-2026/11/19 - explain guard on touch screens -->
         <!-- <p class="touch-hint">Move away from your opponent to guard.</p> -->
@@ -269,7 +295,9 @@
         <!-- JT-2026/11/23 - explain both ways to charge super on touch screens -->
         <!-- <p class="touch-hint">Hold back to guard, even at the wall. Hold Pray to fill the Special meter. Punches and kicks add a small amount.</p> -->
         <!-- JT-2026/11/24 - explain the two-bar requirement and meter drain -->
-        <p class="touch-hint">Hold back to guard, even at the wall. Hold Pray to fill the Special meter. Punches and kicks add a small amount. Almighty Push requires two full bars and empties the meter for a one-hit knockout.</p>
+        <!-- <p class="touch-hint">Hold back to guard, even at the wall. Hold Pray to fill the Special meter. Punches and kicks add a small amount. Almighty Push requires two full bars and empties the meter for a one-hit knockout.</p> -->
+        <!-- JT-2026/12/02 - explain the new default arena finisher -->
+        <p class="touch-hint">Hold back to guard, even at the wall. Hold Pray to fill the Special meter. Normal hits add a small amount. Buhos (Slab Pour) requires two full bars and empties the meter for a one-hit knockout.</p>
       </div>
     </section>
 

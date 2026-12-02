@@ -91,6 +91,14 @@ const elmerPreviews = Object.fromEntries(Object.entries(ELMER_SKILLS).map(([slot
   previewDuration: skill.projectile ? 1.85 : skill.duration,
 }]));
 
+//JT-2026/12/02 - preview the same poses projectiles and audio used by juan and ana in combat
+const workPreviews = Object.fromEntries(Object.entries(WORK_FIGHTERS).map(([id, fighter]) => [id, {
+  sheets: { base: { id: fighter.profile.id }, fx: { id: fighter.fx } },
+  skills: Object.fromEntries(Object.entries(fighter.skills).map(([slot, skill]) => [slot, {
+    ...skill, slot, sheet: "base", previewDuration: skill.projectile ? 1.98 : skill.duration,
+  }])),
+}]));
+
 //JT-2026/11/24 - connect the selection buttons and prepare art near the preview
 const skillSection = document.getElementById("skills");
 const skillCanvas = document.getElementById("skill-canvas");
@@ -304,8 +312,13 @@ function drawSkillPreview(skill, elapsed = Infinity) {
     return;
   }
   //JT-2026/12/01 - render elmer's shared moves on the skill preview stage
-  if (previewFighter === "elmer") {
-    drawElmerSkillPreview(skill, elapsed);
+  // if (previewFighter === "elmer") {
+  //   drawElmerSkillPreview(skill, elapsed);
+  //   return;
+  // }
+  //JT-2026/12/02 - use the shared prop renderer for new juan ana and elmer previews
+  if (previewFighter === "elmer" || workPreviews[previewFighter]) {
+    drawPropSkillPreview(skill, elapsed);
     return;
   }
   //JT-2026/11/25 - draw ana's animation from the selected combat atlas
@@ -426,8 +439,14 @@ function setPreviewFighter(fighter, save = false) {
   // activeSkillSheets = fighter === "jose" ? josePreviewSheets : fighter === "maria" ? mariaPreviewSheets : ana ? anaPreviewSheets : skillSheets;
   // activeSkillPreviews = fighter === "jose" ? josePreviews : fighter === "maria" ? mariaPreviews : ana ? anaPreviews : skillPreviews;
   //JT-2026/12/01 - load elmer's preview data when he is selected
-  activeSkillSheets = fighter === "elmer" ? elmerPreviewSheets : fighter === "jose" ? josePreviewSheets : fighter === "maria" ? mariaPreviewSheets : ana ? anaPreviewSheets : skillSheets;
-  activeSkillPreviews = fighter === "elmer" ? elmerPreviews : fighter === "jose" ? josePreviews : fighter === "maria" ? mariaPreviews : ana ? anaPreviews : skillPreviews;
+  // activeSkillSheets = fighter === "elmer" ? elmerPreviewSheets : fighter === "jose" ? josePreviewSheets : fighter === "maria" ? mariaPreviewSheets : ana ? anaPreviewSheets : skillSheets;
+  // activeSkillPreviews = fighter === "elmer" ? elmerPreviews : fighter === "jose" ? josePreviews : fighter === "maria" ? mariaPreviews : ana ? anaPreviews : skillPreviews;
+  //JT-2026/12/02 - select the new assets and labels for the requested fighter
+  const work = workPreviews[fighter];
+  activeSkillSheets = work?.sheets ??
+    (fighter === "elmer" ? elmerPreviewSheets : fighter === "jose" ? josePreviewSheets : fighter === "maria" ? mariaPreviewSheets : ana ? anaPreviewSheets : skillSheets);
+  activeSkillPreviews = work?.skills ??
+    (fighter === "elmer" ? elmerPreviews : fighter === "jose" ? josePreviews : fighter === "maria" ? mariaPreviews : ana ? anaPreviews : skillPreviews);
   for (const button of skillButtons) {
     // button.firstElementChild.textContent = gloria ? activeSkillPreviews[button.dataset.skill].label : juanSkillLabels.get(button);
     //JT-2026/11/27 - keep move labels in sync with the active preview
@@ -600,9 +619,13 @@ function drawMariaSkillPreview(skill, elapsed) {
 }
 
 //JT-2026/12/01 - show elmer's projectiles motorcycle rush and oversized parcel detonation
-function drawElmerSkillPreview(skill, elapsed) {
-  const image = elmerPreviewSheets.base.image;
-  const effects = elmerPreviewSheets.fx.image;
+// function drawElmerSkillPreview(skill, elapsed) {
+//   const image = elmerPreviewSheets.base.image;
+//   const effects = elmerPreviewSheets.fx.image;
+//JT-2026/12/02 - draw all three fighters from their own prop atlases
+function drawPropSkillPreview(skill, elapsed) {
+  const image = activeSkillSheets.base.image;
+  const effects = activeSkillSheets.fx.image;
   skillContext.clearRect(0, 0, skillCanvas.width, skillCanvas.height);
   if (!image) return;
 
@@ -612,7 +635,11 @@ function drawElmerSkillPreview(skill, elapsed) {
   const floor = 310;
   const size = 1.18;
   const { width, height, x: anchorX, y: anchorY } = ELMER_FRAME;
-  const [row, column] = active ? elmerSkillPose(skill.slot, elapsed, true) : [ELMER_SKILLS.pray.row, 0];
+  // const [row, column] = active ? elmerSkillPose(skill.slot, elapsed, true) : [ELMER_SKILLS.pray.row, 0];
+  //JT-2026/12/02 - match the rendered pose to the fighter's active preview
+  const elmer = previewFighter === "elmer";
+  const [row, column] = active ? (elmer ? elmerSkillPose(skill.slot, elapsed, true) : workFighterPose(skill, elapsed, true))
+    : [elmer ? ELMER_SKILLS.pray.row : 0, 0];
   skillContext.fillStyle = "#110e0bb3";
   skillContext.beginPath();
   skillContext.ellipse(x, floor + 2, 39, 9, 0, 0, Math.PI * 2);
@@ -631,8 +658,19 @@ function drawElmerSkillPreview(skill, elapsed) {
       skillContext.restore();
     }
   }
+  // if (skill.release) {
+  //   drawElmerParcelRelease(skillContext, effects, { x, y: floor, scale: 1.08 },
+  //     { x: skillCanvas.width * .74, y: floor, scale: 1.08 }, elapsed, skill);
+  // }
+  //JT-2026/12/02 - show the new finishers landing in two places in the preview
   if (skill.release) {
-    drawElmerParcelRelease(skillContext, effects, { x, y: floor, scale: 1.08 },
-      { x: skillCanvas.width * .74, y: floor, scale: 1.08 }, elapsed, skill);
+    const from = { x, y: floor, scale: 1.08 };
+    const target = { x: skillCanvas.width * (skill.finisher ? .76 : .74), y: floor, scale: 1.08 };
+    if (skill.finisher) {
+      drawWorkFinisher(skillContext, effects, from, target, elapsed, skill);
+      drawWorkFinisher(skillContext, effects, from, { x: target.x - 117, y: floor - 23, scale: .79 }, elapsed, skill);
+    } else {
+      drawElmerParcelRelease(skillContext, effects, from, target, elapsed, skill);
+    }
   }
 }

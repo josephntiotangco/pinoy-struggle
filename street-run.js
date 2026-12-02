@@ -8,8 +8,11 @@ const STREET_PLAYER_MAX_HEALTH = 100;
 const STREET_HEAL_AMOUNT = 35;
 const STREET_MONSTER_FRAME = { width: 504, height: 201, x: 156, y: 192 };
 const STREET_FIGHTERS = {
-  juan: { art: "hero_0", frame: { width: 504, height: 234, x: 156, y: 225 }, shot: [2, 2] },
-  ana: { art: ANA_ATLASES.base, frame: ANA_FRAME, shot: [3, 2] },
+  // juan: { art: "hero_0", frame: { width: 504, height: 234, x: 156, y: 225 }, shot: [2, 2] },
+  // ana: { art: ANA_ATLASES.base, frame: ANA_FRAME, shot: [3, 2] },
+  //JT-2026/12/02 - use the new grounded stances and throwing poses in street run
+  juan: { art: WORK_FIGHTERS.juan.profile.id, frame: WORK_FIGHTER_FRAME, shot: [8, 4] },
+  ana: { art: WORK_FIGHTERS.ana.profile.id, frame: WORK_FIGHTER_FRAME, shot: [3, 1] },
   jose: { art: JOSE_PROFILE.id, frame: JOSE_FRAME, shot: [2, 1] },
   maria: { art: MARIA_ATLASES.base, frame: MARIA_FRAME, shot: [3, 3] },
   //JT-2026/12/01 - make elmer selectable in street run with his parcel throw pose

@@ -183,6 +183,92 @@ const ELMER_SKILLS = {
 };
 const ELMER_EFFECTS = Object.fromEntries(Object.values(ELMER_SKILLS).filter(skill => skill.effect).map(skill => [skill.effect, skill.sound]));
 
+//JT-2026/12/02 - share juan and ana's new construction and office moves
+const WORK_FIGHTER_FRAME = ELMER_FRAME;
+const WORK_PRAY_SOUND = { file: "super_saiyan_god.mp3", offset: .1, duration: 2.5, volume: .72 };
+const WORK_HAMMER_SOUND = { file: "universfield-hammer-steel-impact-454390.mp3", offset: .035, duration: .45, volume: .49 };
+const WORK_FIGHTERS = {
+  juan: {
+    profile: { ...ELMER_PROFILE, id: "hero_juan", body: 25 },
+    fx: "hero_juan_fx",
+    hint: "Hallow Blocks Barrage throws three volleys. Hammer Tensho sends a broad crescent through the lane.",
+    skills: {
+      punch: { label: "Hammer Smash", row: 2, frames: 5, duration: .58, impact: .35, effect: "juanHammer",
+        arena: { damage: 16, reach: 88, push: 144, stun: .25 }, survival: { damage: 30, reach: 1.5, charge: 30 },
+        description: "Brings the hammer down at close range and builds Special charge on hit.",
+        inspiration: "a construction worker swinging a hammer.", sound: WORK_HAMMER_SOUND },
+      kick: { label: "Shovel Swipe", row: 3, frames: 5, duration: .69, impact: .29, effect: "juanShovel",
+        arena: { damage: 23, reach: 137, push: 205, stun: .29 }, survival: { damage: 50, reach: 2.25, charge: 50 },
+        description: "Sweeps a shovel farther than Hammer Smash and builds Special charge on hit.",
+        inspiration: "the long-handled shovel used on construction sites.",
+        sound: { file: "freesound_community-085296_shovel-36732.mp3", offset: .29, duration: .58, volume: .52 } },
+      haduken: { label: "Hallow Blocks Barrage", row: 8, frames: 8, duration: 1.18, impact: .45, followUps: [.62, .79], effect: "juanBlocks",
+        projectile: { atlas: "hero_juan_fx", row: 0, volleyColumns: [0, 1, 2], handHeight: 92, speed: 600, survivalSpeed: 10.8, survivalRadius: .58, size: 1.28 },
+        arena: { damage: 33, reach: 0, push: 38, stun: .23 }, survival: { damage: 40, special: true },
+        description: "Throws three volleys of concrete blocks for one Special Bar.",
+        inspiration: "the hollow blocks stacked at a building site.",
+        sound: { file: "universfield-ground-impact-352053.mp3", offset: .29, duration: .33, volume: .46 } },
+      senpu: { label: "Hammer Tensho", row: 9, frames: 8, duration: 1.25, impact: .65, effect: "juanTensho",
+        projectile: { atlas: "hero_juan_fx", row: 1, frames: 2, handHeight: 93, speed: 560, survivalSpeed: 9.8, survivalRadius: .83, size: 1, pierces: true },
+        arena: { damage: 90, reach: 0, push: 245, stun: .35 }, survival: { damage: 100, special: true },
+        description: "Swings the hammer to send a wide crescent down the lane for one Special Bar.",
+        inspiration: "the sweeping arc of a heavy hammer swing.",
+        sound: { ...WORK_HAMMER_SOUND, duration: .65, volume: .58 } },
+      pray: { label: "Pray (Aura Charge)", row: 7, frames: 4, loopStart: 2, duration: 2.5,
+        description: "Hold Pray to build Special in Arena. In Survival, the aura appears when Juan collects a Charge Token.",
+        inspiration: "a moment to gather strength before the next fight.", sound: WORK_PRAY_SOUND },
+      almightyPush: { label: "Buhos (Slab Pour)", row: 10, frames: 8, bars: 2, duration: 2.8, release: 1.03, impact: 1.76,
+        finisher: "cement", soundAtImpact: true, soundEnd: 2.65,
+        chargeSound: { file: "drebddronefish-concrete-mixer-169158.mp3", offset: .2, volume: .58 },
+        sound: { file: "universfield-ground-impact-352053.mp3", offset: .29, volume: .58 },
+        arena: { reach: 0, push: 290, stun: .34 }, survival: { special: true },
+        description: "Calls in a mixer and pours cement over every active enemy for a one-hit K.O. Requires two full Special Bars and empties the meter.",
+        inspiration: "the concrete pours that form a building's floor slab." },
+    },
+  },
+  ana: {
+    profile: { ...ELMER_PROFILE, id: "hero_ana", body: 25 },
+    fx: "hero_ana_fx",
+    hint: "Computer Throw launches a desktop set. Cabinet Push sends a filing cabinet through the lane.",
+    skills: {
+      punch: { label: "Slap", row: 2, frames: 5, duration: .53, impact: .24, effect: "anaOfficeSlap",
+        arena: { damage: 14, reach: 89, push: 144, stun: .25 }, survival: { damage: 30, reach: 1.5, charge: 30 },
+        description: "Hits at close range with an open hand and builds Special charge on hit.", inspiration: "a quick open-hand strike.",
+        sound: { file: "dragon-studio-heavy-impact-loud-515259.mp3", offset: .02, duration: .19, volume: .26 } },
+      kick: { label: "Rim Throw", row: 3, frames: 4, duration: .61, impact: .23, thrown: true, effect: "anaPaperRim",
+        projectile: { atlas: "hero_ana_fx", row: 0, frames: 1, anchorX: 186, handHeight: 94, speed: 660, survivalSpeed: 11.3, survivalRadius: .46, size: 1.85 },
+        arena: { damage: 23, reach: 0, push: 197, stun: .28 }, survival: { damage: 50, charge: 50 },
+        description: "Throws a ream of printer paper and builds Special charge when it connects.",
+        inspiration: "the reams of paper kept beside an office printer.",
+        sound: { file: "ana-paper-rim.wav", offset: 0, duration: .31, volume: .58 } },
+      haduken: { label: "Computer Throw", row: 8, frames: 8, duration: 1.17, impact: .88, effect: "anaComputer",
+        projectile: { atlas: "hero_ana_fx", row: 1, frames: 1, handHeight: 111, speed: 572, survivalSpeed: 9.9, survivalRadius: .67, size: 1.24 },
+        arena: { damage: 96, reach: 0, push: 252, stun: .34 }, survival: { damage: 115, special: true },
+        description: "Lifts and throws a desktop computer set for one Special Bar.",
+        inspiration: "the bulky desktop computers that fill an office.",
+        sound: { file: "freesound_community-laptop-drop-4-47183.mp3", offset: .90, duration: .50, volume: .58 } },
+      senpu: { label: "Cabinet Push", row: 9, frames: 8, duration: 1.15, impact: .69, effect: "anaCabinet",
+        projectile: { atlas: "hero_ana_fx", row: 2, frames: 1, handHeight: 0, speed: 520, survivalSpeed: 8.9, survivalRadius: .85, size: 1.12, pierces: true, grounded: true },
+        arena: { damage: 86, reach: 0, push: 255, stun: .35 }, survival: { damage: 100, special: true },
+        description: "Shoves a filing cabinet down the lane for one Special Bar. It hits multiple enemies in its path in Survival.",
+        inspiration: "the heavy drawers and cabinets in a busy office.",
+        sound: { file: "freesound_community-file-cabinet-open-and-close-65501.mp3", offset: 1.94, duration: .57, volume: .54 } },
+      pray: { label: "Pray (Aura Charge)", row: 7, frames: 5, loopStart: 1, duration: 2.5,
+        description: "Hold Pray to build Special in Arena. In Survival, the aura appears when Ana collects a Charge Token.",
+        inspiration: "a moment to regain composure between fights.", sound: WORK_PRAY_SOUND },
+      almightyPush: { label: "Walk Out", row: 10, frames: 8, bars: 2, duration: 2.42, release: .52, impact: 1.46,
+        finisher: "equipment", soundAtImpact: true, soundEnd: 2.38,
+        chargeSound: { file: "freesound_community-system-shutdown-63911.mp3", offset: .57, volume: .54 },
+        sound: { file: "freesound_community-window-breaking-105533.mp3", offset: .06, volume: .64 },
+        arena: { reach: 0, push: 345, stun: .34 }, survival: { special: true },
+        description: "Hurls chairs, printers, computers, and cabinets at every active enemy for a one-hit K.O. Requires two full Special Bars and empties the meter.",
+        inspiration: "an office full of equipment left behind at the end of a shift." },
+    },
+  },
+};
+const WORK_FIGHTER_EFFECTS = Object.fromEntries(Object.values(WORK_FIGHTERS).flatMap(({ skills }) =>
+  Object.values(skills).filter(skill => skill.effect).map(skill => [skill.effect, skill.sound])));
+
 //JT-2026/11/25 - use an explicit page selection before the saved fighter and default to juan
 function selectedFighter() {
   const search = window.location?.search;
@@ -398,8 +484,11 @@ function drawMariaProjectile(context, image, projectile, elapsed, scale, volley)
   const column = projectile.volleyColumns?.[volley] ??
     ((projectile.firstColumn ?? 0) + Math.floor(elapsed * 16) % projectile.frames);
   const anchorY = projectile.handHeight ? height / 2 : y;
+  // context.drawImage(image, column * width, projectile.row * height, width, height,
+  //   -x * size, -anchorY * size, width * size, height * size);
+  //JT-2026/12/02 - center the thrown paper on its flight path instead of its trail
   context.drawImage(image, column * width, projectile.row * height, width, height,
-    -x * size, -anchorY * size, width * size, height * size);
+    -(projectile.anchorX ?? x) * size, -anchorY * size, width * size, height * size);
 }
 
 //JT-2026/11/28 - animate the falling rack with the active cast timing and drop height
@@ -454,4 +543,69 @@ function drawElmerParcelRelease(context, image, from, target, elapsed, move = EL
   context.drawImage(image, col * width, (flying ? 2 : 3) * height, width, height,
     -x * size, -(flying ? height / 2 : y) * size, width * size, height * size);
   context.restore();
+}
+
+//JT-2026/12/02 - select the shared fight pose and loop the held prayer frames
+function workFighterPose(skill, elapsed, completePray = false) {
+  const step = Math.floor(elapsed / skill.duration * skill.frames);
+  if (skill.loopStart !== undefined && !completePray) {
+    const charge = Math.floor(elapsed * 9);
+    return [skill.row, charge < skill.loopStart ? charge : skill.loopStart + (charge - skill.loopStart) % 2];
+  }
+  return [skill.row, Math.min(skill.frames - 1, step)];
+}
+
+//JT-2026/12/02 - pour cement or throw full size office equipment at each target
+function drawWorkFinisher(context, image, from, target, elapsed, skill) {
+  if (!image?.naturalWidth || elapsed < skill.release || elapsed >= skill.duration) return;
+  const { width, height, x, y } = MARIA_FX_FRAME;
+  const progress = Math.min(1, (elapsed - skill.release) / (skill.impact - skill.release));
+  const size = target.scale;
+  if (skill.finisher === "cement") {
+    const top = Math.max(0, target.y - 242 * size);
+    const end = Math.min(target.y - 14 * size, top + 288 * size * progress);
+    if (progress < 1) {
+      context.save();
+      context.lineCap = "round";
+      for (const [offset, color, thickness] of [[-8, "#6e6860", 36], [7, "#a8a097", 19]]) {
+        context.beginPath();
+        context.moveTo(target.x + offset * size, top);
+        context.bezierCurveTo(target.x - 12 * size, top + (end - top) * .36,
+          target.x + 16 * size, top + (end - top) * .68, target.x + offset * size, end);
+        context.lineWidth = thickness * size;
+        context.strokeStyle = color;
+        context.stroke();
+      }
+      context.restore();
+      if (progress > .55) context.drawImage(image, 0, 2 * height, width, height,
+        target.x - x * size, target.y - height * size * .87, width * size, height * size);
+    } else {
+      context.drawImage(image, 0, 3 * height, width, height,
+        target.x - x * size, target.y - y * size, width * size, height * size);
+    }
+    return;
+  }
+  if (progress === 1) {
+    const column = Number(elapsed - skill.impact > .21);
+    context.drawImage(image, column * width, 4 * height, width, height,
+      target.x - x * size, target.y - y * size, width * size, height * size);
+    return;
+  }
+  for (const [column, equipmentScale] of [1.22, 1.18, 1.4, 1.15].entries()) {
+    const start = column * .075;
+    const flight = (progress - start) / (1 - start);
+    if (flight < 0) continue;
+    const originX = from.x + (Math.sign(target.x - from.x) || 1) * (33 + column * 12) * from.scale;
+    const ground = from.y + (target.y - from.y) * flight;
+    const flightScale = from.scale + (size - from.scale) * flight;
+    const propSize = flightScale * equipmentScale;
+    const lift = ((1 - flight) * 77 + Math.sin(flight * Math.PI) * (63 + column * 18)) * flightScale;
+    const position = originX + (target.x - originX) * flight;
+    context.save();
+    context.translate(position, ground - lift);
+    context.rotate((flight - .5) * (column % 2 ? 1.4 : -1.4));
+    context.drawImage(image, column * width, 3 * height, width, height,
+      -x * propSize, -height * propSize / 2, width * propSize, height * propSize);
+    context.restore();
+  }
 }

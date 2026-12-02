@@ -30,12 +30,18 @@
   <!-- <script src="playable-fighters.js" defer></script> -->
   <!-- <script src="skill-preview.js" defer></script> -->
   <!-- JT-2026/11/28 - load the current fighter and preview scripts together -->
-  <script src="almighty-push.js?v=20261128-gondola" defer></script>
+  <!-- <script src="almighty-push.js?v=20261128-gondola" defer></script> -->
+  <!-- JT-2026/12/02 - load the latest character poses and combat effects -->
+  <script src="almighty-push.js?v=20261202-work-fighters" defer></script>
   <!-- <script src="playable-fighters.js?v=20261128-ana" defer></script> -->
   <!-- <script src="skill-preview.js?v=20261128-ana" defer></script> -->
   <!-- JT-2026/12/01 - load elmer's fighter data and preview animations together -->
-  <script src="playable-fighters.js?v=20261201-elmer" defer></script>
-  <script src="skill-preview.js?v=20261201-elmer" defer></script>
+  <!-- <script src="playable-fighters.js?v=20261201-elmer" defer></script> -->
+  <!-- JT-2026/12/02 - load the latest character poses and combat effects -->
+  <script src="playable-fighters.js?v=20261202-throw-props" defer></script>
+  <!-- <script src="skill-preview.js?v=20261201-elmer" defer></script> -->
+  <!-- JT-2026/12/02 - load the latest character poses and combat effects -->
+  <script src="skill-preview.js?v=20261202-work-fighters" defer></script>
   <!-- JT-2026/11/26 - load the web player entry and public leaderboard -->
   <!-- <link rel="stylesheet" href="leaderboard.css"> -->
   <!-- JT-2026/12/01 - keep mode selection visible while the nickname is optional -->
@@ -110,13 +116,17 @@
       <h2 id="fighter-heading">Choose your fighter</h2>
       <div class="fighter-options" role="group" aria-labelledby="fighter-heading">
         <button type="button" data-fighter="juan" aria-pressed="true">
-          <img src="assets/arcade/previews/hero_0.png" alt="" width="128" height="160">
+          <!-- <img src="assets/arcade/previews/hero_0.png" alt="" width="128" height="160"> -->
+          <!-- JT-2026/12/02 - display the new grounded fighter portrait -->
+          <img src="assets/arcade/previews/hero_juan.png" alt="" width="128" height="160">
           <span>Juan</span>
         </button>
         <!-- <button type="button" data-fighter="gloria" aria-pressed="false"> -->
         <!-- JT-2026/11/28 - use ana as the fighter name -->
         <button type="button" data-fighter="ana" aria-pressed="false">
-          <img src="assets/arcade/previews/hero_girl_0.png" alt="" width="128" height="160">
+          <!-- <img src="assets/arcade/previews/hero_girl_0.png" alt="" width="128" height="160"> -->
+          <!-- JT-2026/12/02 - display the new grounded fighter portrait -->
+          <img src="assets/arcade/previews/hero_ana.png" alt="" width="128" height="160">
           <!-- <span>Gloria</span> -->
           <!-- JT-2026/11/28 - use ana as the fighter name -->
           <span>Ana</span>
@@ -214,12 +224,22 @@
       <p class="skill-intro">Choose a skill to see and hear it in action.</p>
       <div class="skill-showcase">
         <div class="skill-options" role="group" aria-label="Choose a skill">
-          <button type="button" data-skill="punch" aria-pressed="true" disabled><span>Punch</span><kbd>J</kbd></button>
-          <button type="button" data-skill="kick" aria-pressed="false" disabled><span>Kick</span><kbd>K</kbd></button>
-          <button type="button" data-skill="haduken" aria-pressed="false" disabled><span>Kamehame Haduken</span><kbd>L</kbd></button>
-          <button type="button" data-skill="senpu" aria-pressed="false" disabled><span>Konoha Senpu</span><kbd>I</kbd></button>
+          <!-- <button type="button" data-skill="punch" aria-pressed="true" disabled><span>Punch</span><kbd>J</kbd></button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-skill="punch" aria-pressed="true" disabled><span>Hammer Smash</span><kbd>J</kbd></button>
+          <!-- <button type="button" data-skill="kick" aria-pressed="false" disabled><span>Kick</span><kbd>K</kbd></button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-skill="kick" aria-pressed="false" disabled><span>Shovel Swipe</span><kbd>K</kbd></button>
+          <!-- <button type="button" data-skill="haduken" aria-pressed="false" disabled><span>Kamehame Haduken</span><kbd>L</kbd></button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-skill="haduken" aria-pressed="false" disabled><span>Hallow Blocks Barrage</span><kbd>L</kbd></button>
+          <!-- <button type="button" data-skill="senpu" aria-pressed="false" disabled><span>Konoha Senpu</span><kbd>I</kbd></button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-skill="senpu" aria-pressed="false" disabled><span>Hammer Tensho</span><kbd>I</kbd></button>
           <button type="button" data-skill="pray" aria-pressed="false" disabled><span>Pray (Aura Charge)</span><kbd>U</kbd></button>
-          <button type="button" data-skill="almightyPush" aria-pressed="false" disabled><span>Almighty Push</span><kbd>O</kbd></button>
+          <!-- <button type="button" data-skill="almightyPush" aria-pressed="false" disabled><span>Almighty Push</span><kbd>O</kbd></button> -->
+          <!-- JT-2026/12/02 - show the default juan attack before interactive labels load -->
+          <button type="button" data-skill="almightyPush" aria-pressed="false" disabled><span>Buhos (Slab Pour)</span><kbd>O</kbd></button>
         </div>
         <div class="skill-display">
           <div class="skill-stage">
@@ -228,7 +248,9 @@
           </div>
           <div class="skill-details">
             <div aria-live="polite">
-              <h3 id="skill-name">Punch</h3>
+              <!-- <h3 id="skill-name">Punch</h3> -->
+              <!-- JT-2026/12/02 - introduce juan's first new preview -->
+              <h3 id="skill-name">Hammer Smash</h3>
               <p id="skill-description"></p>
               <p class="skill-inspiration" id="skill-inspiration"></p>
             </div>
@@ -283,6 +305,20 @@
     <!-- JT-2026/12/01 - show the complete game update history on the landing page -->
     <section id="game-updates" class="mode-updates" aria-labelledby="updates-title">
       <h2 id="updates-title">Game <strong>Updates</strong></h2>
+      <!-- JT-2026/12/02 - announce the new tool and office combat kits -->
+      <article class="mode-release">
+        <h3><time datetime="2026-12-02">December 2, 2026</time></h3>
+        <div class="mode-release-notes">
+          <div>
+            <h4>Fighters</h4>
+            <ul>
+              <li>Juan brings a hammer, a shovel, and concrete blocks to the fight. Buhos pours cement over every active enemy.</li>
+              <li>Ana fights with paper, computers, and filing cabinets. Walk Out throws office equipment at every active enemy.</li>
+              <li>Try the new animations and combat sounds in Skill Previews. Juan and Ana still use the same Pray sound.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
       <article class="mode-release">
         <h3><time datetime="2026-12-01">December 1, 2026</time></h3>
         <div class="mode-release-notes">
